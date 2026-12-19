@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dinastia NHL</title>
-<meta name="claude:search" content="Web de una liga fantasy de hockey NHL de dinastía con catorce franquicias. Se consultan las plantillas y contratos de cada equipo, sus rondas y derechos del draft, la clasificación, el histórico del draft, los movimientos, la copa actual y pasadas y las subastas, y al pinchar en un jugador se abre su ficha con estadísticas y rank. Aspecto de portal de fantasy deportivo: barra superior azul oscuro, pestañas y tablas densas sobre fondo gris claro.">
+<meta name="claude:search" content="Web de una liga fantasy de hockey NHL de dinastía con catorce franquicias. Se consultan las plantillas y contratos de cada equipo, sus rondas y derechos del draft, la clasificación, el histórico del draft, los movimientos, la copa actual y pasadas, las subastas y el reglamento de la liga, y al pinchar en un jugador se abre su ficha con estadísticas y rank. Aspecto de portal de fantasy deportivo: barra superior azul oscuro, pestañas y tablas densas sobre fondo gris claro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +129,19 @@ tr.r-cut td button.pl{color:var(--mut)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 #load{padding:40px 16px;text-align:center;color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.hero .st{margin-left:0}.upd{display:none}}
+.ntoc{display:flex;flex-wrap:wrap;gap:6px}
+.ntoc .tab{min-height:34px;padding:6px 10px;font-size:13.5px}
+.nr{scroll-margin-top:12px}
+.nr h2{display:flex;align-items:center;gap:10px}
+.nr .nn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--top2);color:#fff;font:700 13px Roboto,sans-serif}
+.nr .cb{line-height:1.55;font-size:14.5px;max-width:920px}
+.nr p{margin:0 0 9px}
+.nr p.rl{padding-left:22px;text-indent:-22px}
+.nr .lt{display:inline-block;width:22px;text-indent:0;color:var(--blue)}
+.nr ul{margin:-3px 0 11px 22px;padding-left:18px}
+.nr li{margin:3px 0}
+.nt{width:auto;margin:4px 0 12px 22px}
+.nt th,.nt td{padding:6px 10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -158,7 +171,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
   <div class="upd" id="upd"></div>
  </div>
  <nav><div class="in" id="nav">
-  <a href="#inicio">Inicio</a><a href="#equipos">Equipos</a><a href="#clasificacion">Clasificación</a><a href="#draft">Draft</a><a href="#movimientos">Movimientos</a><a href="#copa">Copa</a><a href="#subastas">Subastas</a>
+  <a href="#inicio">Inicio</a><a href="#equipos">Equipos</a><a href="#clasificacion">Clasificación</a><a href="#draft">Draft</a><a href="#movimientos">Movimientos</a><a href="#copa">Copa</a><a href="#subastas">Subastas</a><a href="#normas">Normas</a>
  </div></nav>
 </header>
 <dialog id="dlg" aria-label="Ficha del jugador"></dialog>
@@ -350,8 +363,14 @@ function openPlayer(key){
 document.addEventListener('click',e=>{const b=e.target.closest('button.pl');if(b){openPlayer(b.dataset.pl);return}
  if(e.target.id==='dlgx'||e.target.id==='dlg'){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}});
 
+/* ---------- Normas ---------- */
+function vNormas(){return document.getElementById('tpl-normas').innerHTML}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b)document.getElementById(b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('input',e=>{if(e.target.id!=='nq')return;const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=nz(e.target.value).trim();let k=0;
+ document.querySelectorAll('#nrs section').forEach(x=>{const ok=!q||nz(x.textContent).includes(q);x.hidden=!ok;if(ok)k++});$('#nrnone').hidden=k>0});
+
 /* ---------- Router ---------- */
-const V={inicio:vInicio,equipos:vEquipos,clasificacion:vClas,draft:vDraft,movimientos:vMovs,copa:vCopa,subastas:vSub};
+const V={inicio:vInicio,equipos:vEquipos,clasificacion:vClas,draft:vDraft,movimientos:vMovs,copa:vCopa,subastas:vSub,normas:vNormas};
 function render(){
  const h=location.hash.slice(1)||'inicio';let html;
  if(h.startsWith('equipo-'))html=vEquipo(h.slice(7));else html=(V[h]||vInicio)();
@@ -383,5 +402,193 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 })();
 }
 </script>
+<template id="tpl-normas"><h1>Normas</h1><div class="card"><div class="ch"><h2>Índice</h2><span class="r"><input type="search" id="nq" placeholder="Buscar en las normas" aria-label="Buscar en las normas"></span></div><div class="cb ntoc"><button class="tab" data-go="nr1">1. Temporada regular</button><button class="tab" data-go="nr2">2. Empates</button><button class="tab" data-go="nr3">3. Subasta</button><button class="tab" data-go="nr4">4. Agentes libres restringidos</button><button class="tab" data-go="nr5">5. Agentes libres sin restricción</button><button class="tab" data-go="nr6">6. Draft</button><button class="tab" data-go="nr7">7. Jugadores con contrato cortados</button><button class="tab" data-go="nr8">8. Rondas del draft</button><button class="tab" data-go="nr9">9. Traspasos</button><button class="tab" data-go="nr10">10. Buyouts (desde 2022)</button><button class="tab" data-go="nr11">11. Partidos mínimos</button><button class="tab" data-go="nr12">12. Bonificaciones</button><button class="tab" data-go="nr13">13. Penalizaciones</button><button class="tab" data-go="nr14">14. Cambio de temporada</button><button class="tab" data-go="nr15">15. La Copa</button><button class="tab" data-go="nr16">16. Draft de expansión</button><button class="tab" data-go="nr17">17. Porra anual</button><button class="tab" data-go="nr18">18. Premium y premios</button></div></div><div id="nrs"><section class="card nr" id="nr1"><div class="ch"><h2><span class="nn">1</span>Temporada regular</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Managers: <b>14</b></p>
+<p class="rl"><b class="lt">b)</b> Modo de fantasy: <b>Dynasty Rotisserie</b></p>
+<p class="rl"><b class="lt">c)</b> Jugadores en plantilla: <b>28</b> (desde la temporada 26/27; antes 21).</p>
+<p class="rl"><b class="lt">d)</b> Mínimo de jugadores con contrato: <b>28</b> (desde la temporada 26/27; antes 21).</p>
+<p class="rl"><b class="lt">e)</b> Máximo de años asumidos en la suma de todos los contratos: <b>78</b> (desde la temporada 26/27; antes 64).</p>
+<ul>
+<li>Empezaremos la liga con 28 jugadores en plantilla, pero en cualquier momento, y siempre que dispongamos de años libres, podremos cortar a un jugador, el cual quedará fuera del equipo pero al que seguiremos "pagando" los años de contrato que tiene, para adquirir a un jugador de la agencia libre, con un año de contrato, o cortado por otro mánager, con los años actuales de ese jugador, o bien un jugador drafteado por nosotros mismos dándole de uno a tres años. El jugador al que cortemos nos lo podrán quitar en cualquier momento de la misma manera que nosotros podremos coger cualquier cortado.</li>
+</ul>
+<p class="rl"><b class="lt">f)</b> Jugadores fuera del equipo por lesión (IR): <b>3</b> (desde la temporada 26/27; antes 2).</p>
+<ul>
+<li>Durante la temporada, en caso de lesión grave (que el jugador vaya a perderse varios partidos), podremos colocar hasta tres jugadores con contrato en la "enfermería". En ese momento podremos meter en el equipo a un jugador cortado, contratar a un agente libre o subir a un jugador drafteado por nosotros, en caso de disponer de años para hacerlo. Si no disponemos de jugadores cortados o de años para contratar agentes libres, no servirá de nada colocar al jugador en la enfermería (IR).</li>
+<li>Un jugador puesto en la enfermería (IR) deberá volver al equipo, como muy tarde, tres días después de haber disputado su primer partido tras la lesión. En caso de no ser puesto de nuevo en el equipo, ese jugador pasará a la lista de jugadores cortados y podrá ser adquirido por cualquier otro mánager con los años en vigor.</li>
+</ul>
+<p class="rl"><b class="lt">g)</b> Jugadores fuera del equipo por no estar en la NHL (Minors): <b>2</b> (desde la temporada 26/27; antes 1).</p>
+<ul>
+<li>A partir de la temporada 20/21 se permite tener jugadores en Minors (fuera del equipo pero protegidos) durante la temporada regular. Estos jugadores deberán tener la opción de poder colocarse en Minors, la cual aparecerá en Fantrax cuando el jugador sea enviado a una liga menor.</li>
+<li>Un jugador puesto en Minors deberá volver al equipo, como muy tarde, siete días después de haber vuelto a disputar un partido en la NHL tras su paso por las ligas menores. En caso de no ser puesto de nuevo en el equipo, ese jugador pasará a la lista de jugadores cortados y podrá ser adquirido por cualquier otro mánager con los años en vigor.</li>
+</ul>
+<p class="rl"><b class="lt">h)</b> Estadísticas que puntúan (todas con el mismo valor, salvo las marcadas con 0,5 puntos, desde la temporada 2025/26):</p>
+<ul>
+<li>Jugadores: Goles (G) · Asistencias (A) · Goles en powerplay (PPG) · Big Goals 4 (BG4: goles ganadores + goles en shootout + goles de penalti) <i>0,5 puntos</i> · Asistencias en powerplay (PPA) · Porcentaje de tiro (SH%) · Hits (HIT) · Tiros bloqueados (BLK) · Robos (TK) · Pérdidas (GV) · Porcentaje de faceoffs (FO%) <i>0,5 puntos</i> · Tiempo en inferioridad por partido (TOISH) <i>0,5 puntos</i></li>
+<li>Porteros: Victorias (W) <i>0,5 puntos</i> · Media de goles encajados (GAA) · Paradas (SV) · Porcentaje de paradas (SV%)</li>
+</ul>
+<p class="rl"><b class="lt">i)</b> En el caso de haber un problema que no esté claro en el reglamento, el comisionado formará una comisión técnica de 3 equipos según la clasificación (3º, 6º y 9º, por ejemplo), puestos sin excesiva incidencia ni del campeón ni del draft. Si alguno de los equipos implicados ocupa alguna de esas posiciones, pasará al inferior. Así se evita que quien se juega el título tome decisiones que puedan afectar al campeón.</p>
+<p class="rl"><b class="lt">j)</b> Tras la resolución del problema, sea cual sea la decisión, se votará entre todos la norma para las siguientes ocasiones (puede que lo que resuelva la comisión no sea lo que opina la mayoría de la liga).</p>
+<p class="rl"><b class="lt">k)</b> El mercado estará siempre abierto excepto 24 h antes y después de la subasta. La agencia libre se abrirá 24 h después de la subasta y se cerrará tras acabar el último partido de liga regular de la NHL; volverá a abrirse la temporada siguiente 24 h después de la subasta. Durante el draft el mercado permanecerá abierto. Se puede cerrar por decisión del comisionado si surge algún problema.</p>
+</div></section>
+<section class="card nr" id="nr2"><div class="ch"><h2><span class="nn">2</span>Empates</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿Cómo se desempata? Por el mayor número de 14s. Si hay empate, 13s, y así sucesivamente. Si hubiese empate en todo, quedará por delante el que gane en la categoría de goles.</p>
+</div></section>
+<section class="card nr" id="nr3"><div class="ch"><h2><span class="nn">3</span>Subasta</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Al finalizar la temporada se subastan todos los jugadores que acaban contrato.</p>
+<p class="rl"><b class="lt">b)</b> ¿Quién prepara el orden? 3º, 6º y 9º, con la supervisión del comisionado.</p>
+<p class="rl"><b class="lt">c)</b> ¿Cuándo se propone el orden? En los 15 días siguientes al último partido de las finales.</p>
+<p class="rl"><b class="lt">d)</b> ¿Cuándo se celebra la subasta? Una vez terminado el draft, lo más pronto posible.</p>
+<p class="rl"><b class="lt">e)</b> ¿Orden de preferencia de los equipos en la subasta? Del último al primero, salvo penalizaciones pendientes.</p>
+<p class="rl"><b class="lt">f)</b> ¿Director de subasta y director de archivos? El mejor clasificado de los voluntarios. Si no hay voluntario, el comisionado.</p>
+<p class="rl"><b class="lt">g)</b> ¿Los jugadores que van a la Free Agency (FA) se pueden volver a subastar? Sí. Un jugador puede salir a subasta, que nadie puje por él e ir a la FA; ese jugador puede volver a salir cuando se propongan jugadores de la FA, ya que, desde que nadie pujó por él, pertenece a esta.</p>
+<p class="rl"><b class="lt">h)</b> ¿Se puede subastar un jugador con contrato? Si está fuera del roster, sí, pero la puja empieza con los años que tiene en contrato.</p>
+<p class="rl"><b class="lt">i)</b> Orden de salida de jugadores de la FA: empieza proponiendo el peor clasificado; el segundo jugador lo propone el siguiente equipo en la clasificación que no tenga completa la plantilla, etc. Quien propone tiene los derechos del jugador.</p>
+<p class="rl"><b class="lt">j)</b> Al finalizar la subasta todos los equipos han de tener, como mínimo, 21 jugadores (19 de campo y dos porteros) en plantilla. No hay un máximo de porteros.</p>
+<p class="rl"><b class="lt">k)</b> Un GM puede pujar dos veces seguidas sobre el mismo jugador siempre que el director de la subasta no haya dado por finalizada la puja por ese jugador.</p>
+<p class="rl"><b class="lt">l)</b> Desde la temporada 22/23, si un equipo decide sacar a subasta (durante la FA) a uno de sus prospects, el máximo de años al que podrá llegar es 3. Cualquier equipo podrá pujar por ese jugador como por cualquier otro, pero el contrato deberá ser de entre 1 y 3 años.</p>
+</div></section>
+<section class="card nr" id="nr4"><div class="ch"><h2><span class="nn">4</span>Agentes libres restringidos</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Son los jugadores cortados (fuera del equipo) por sus equipos, que no están en plantilla pero sí con contrato en vigor (la parte roja del Excel).</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuándo se pueden incorporar o cortar? En la subasta otro equipo los puede proponer en la FA a partir de los años que tienen en contrato. Además, cualquier equipo, sea el suyo o cualquier otro, lo podrá añadir a su plantilla siempre que el mercado esté abierto y disponga de años para ello.</p>
+</div></section>
+<section class="card nr" id="nr5"><div class="ch"><h2><span class="nn">5</span>Agentes libres sin restricción</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Son los jugadores que están en la agencia libre sin contrato con ningún equipo.</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuándo se pueden incorporar? En la subasta, al término de la lista, o durante la temporada, dándoles solo un año de contrato, siempre que aparezcan en la aplicación de Yahoo y podamos incorporarlos a nuestro equipo dentro de ella.</p>
+</div></section>
+<section class="card nr" id="nr6"><div class="ch"><h2><span class="nn">6</span>Draft</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿En directo? No.</p>
+<p class="rl"><b class="lt">b)</b> Se intentará hacer el sorteo del draft antes del último partido de playoffs de la NHL.</p>
+<p class="rl"><b class="lt">c)</b> Tiempo por elección: 12 horas tras la elección anterior. Empieza a contar cuando finaliza el draft real.</p>
+<p class="rl"><b class="lt">d)</b> ¿Pueden hacerse traspasos durante el draft? Sí.</p>
+<p class="rl"><b class="lt">e)</b> ¿Cómo funciona el sorteo del draft? Desde el draft de 2025 el sorteo es lo más real posible. Se sortea con el número de papeletas de la tabla, pero solo escalan puestos los equipos que queden entre los tres primeros del sorteo: escalan de tercero a primero y con un máximo de seis puestos.</p>
+<ul>
+<li>Ejemplo: Salou Spacejamers queda campeón de liga; su ronda (le pertenezca o no) va al sorteo con 10 papeletas. Si gana el sorteo solo podrá escalar seis puestos, por lo que su ronda será el pick 8.</li>
+<li>Ejemplo 2: Jurassic Raptors queda octavo; su ronda (le pertenezca o no) va al sorteo con 70 papeletas. Si gana el sorteo solo podrá escalar seis puestos, por lo que pasaría a ser el pick 2.</li>
+</ul>
+<p class="rl"><b class="lt">f)</b> Número de papeletas por posición (solo primera ronda):</p>
+<div class="scroll"><table class="nt"><thead><tr><th>Clasificación</th><th class="n">14º</th><th class="n">13º</th><th class="n">12º</th><th class="n">11º</th><th class="n">10º</th><th class="n">9º</th><th class="n">8º</th><th class="n">7º</th><th class="n">6º</th><th class="n">5º</th><th class="n">4º</th><th class="n">3º</th><th class="n">2º</th><th class="n">1º</th></tr></thead><tbody><tr><td>Papeletas</td><td class="n">250</td><td class="n">200</td><td class="n">150</td><td class="n">125</td><td class="n">100</td><td class="n">90</td><td class="n">80</td><td class="n">70</td><td class="n">60</td><td class="n">50</td><td class="n">40</td><td class="n">30</td><td class="n">20</td><td class="n">10</td></tr></tbody></table></div>
+<p class="rl"><b class="lt">g)</b> A cada elección del draft se le puede dar el contrato que el GM considere oportuno, siempre que no supere los 3 años y los 64 años de salary cap del equipo.</p>
+<ul>
+<li>Se puede no ofrecer contrato de entrada a un seleccionado: quedará fuera del roster sin contrato y sus derechos pertenecerán al equipo que lo drafteó (o al que los recibió en un traspaso) durante las siguientes cuatro temporadas (hasta antes del término de la cuarta temporada tras la elección). En todo momento se le podrá ofrecer contrato de uno a tres años, como si fuera un FA, pasando a formar parte del equipo y teniendo que cortar a otro jugador o colocar a alguien en IR.</li>
+<li>Ejemplo: elegimos al "Jugador 1" en el draft de 2019 y le damos 3 años de contrato: pasa a formar parte del roster.</li>
+<li>Ejemplo 2: elegimos al "Jugador 2" en el draft de 2019 y no le damos años: queda en la parte de "Drafteados" del Excel y tenemos sus derechos hasta la temporada 22/23. Podremos añadirlo cuando queramos dándole entre uno y tres años hasta antes del último partido de la temporada regular 22/23; si no, pasará a la FA.</li>
+<li><b>Ranking (desde 2025/26):</b> los jugadores que tras el 50 % de la temporada (41 partidos los skaters y 30 los goalies) estén en el top 100 del ranking de skaters o en el top 30 del de goalies de Fantrax pasarán a ser agentes libres y cualquier equipo podrá darles un contrato de un año, excepto si llegan a ese ranking tras el deadline de esa temporada.</li>
+<li>Los que estén en el top 50 de skaters o en el top 15 de goalies tras el 25 % de la temporada (21 partidos skaters y 15 goalies) también se volverán agentes libres, salvo si lo alcanzan tras el deadline.</li>
+<li>Para corroborarlo, es aconsejable hacer captura de pantalla en el momento en que ocurra, antes de elegir al jugador de la agencia libre; así se evitan malentendidos si el jugador cae en el ranking tras ser adquirido. Si no hay captura ni otra forma de demostrar que el jugador entró en el ranking, deberá ser cortado y no se podrá adquirir como agente libre a no ser que vuelva a entrar en el ranking pertinente.</li>
+<li>Si el jugador cumple esta norma pasado el deadline, no se convertirá en agente libre hasta antes de la siguiente subasta, por lo que, para mantener sus derechos, habría que sacarlo a subasta y darle contrato durante la misma o antes. También se pueden vender sus derechos, y el nuevo dueño debería sacarlo a subasta para mantenerlo.</li>
+<li>Además, los jugadores que hayan disputado 72 partidos en la NHL (50 los goalies, desde la 22/23) también pasarán a ser agentes libres, sea cual sea su ranking. Antes de la temporada 26/27 tenían que haber jugado esos partidos en temporadas diferentes.</li>
+<li><i>Deadline: la fecha la decide la NHL y nos acogemos a la fecha elegida por la liga para cada temporada.</i></li>
+<li><i>Es aconsejable que, si un jugador del que tenemos los derechos empieza a destacar al final de una temporada y no disponemos de muchos años para renovarlo, no lo metamos en el roster hasta la siguiente temporada.</i></li>
+</ul>
+<p class="rl"><b class="lt">h)</b> Se podrán traspasar los derechos de cualquier jugador, al igual que las rondas del draft.</p>
+<p class="rl"><b class="lt">i)</b> Los equipos que tengan 17 jugadores en plantilla en el momento de hacer su elección deberán decir qué jugador va a la FA cuando la hacen, en caso de ofrecerle contrato de entrada.</p>
+</div></section>
+<section class="card nr" id="nr7"><div class="ch"><h2><span class="nn">7</span>Jugadores con contrato cortados</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Tantos como se puedan tener sin superar el salary cap (64).</p>
+</div></section>
+<section class="card nr" id="nr8"><div class="ch"><h2><span class="nn">8</span>Rondas del draft</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿Cuántas por equipo? De entrada, cuatro rondas del draft por equipo. La primera es la única que se sortea; las siguientes van en orden inverso a la clasificación final.</p>
+<p class="rl"><b class="lt">b)</b> ¿Hasta cuántos años por delante puedes traspasar tus rondas? Máximo 5 años por delante (por ejemplo, en 2019 solo eran válidas las rondas hasta 2024).</p>
+</div></section>
+<section class="card nr" id="nr9"><div class="ch"><h2><span class="nn">9</span>Traspasos</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿Cuándo se da por cerrado un traspaso? Cuando los dos equipos lo aceptan en Yahoo y se hace efectivo. Es obligatorio que uno de los dos mánagers informe del acuerdo en el grupo de WhatsApp.</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuánto tarda en hacerse efectivo? Es inmediato una vez las dos partes lo aceptan.</p>
+<p class="rl"><b class="lt">c)</b> ¿Vetar? Sí, dirigiendo la petición al comisionado y con un quórum del 50 % + 1 de todos los mánagers no implicados. El espíritu de la norma es evitar que la gente más novata acabe regalando a sus estrellas. Se mantiene el anonimato de quien propone el veto. Hay 72 h para vetar un traspaso.</p>
+</div></section>
+<section class="card nr" id="nr10"><div class="ch"><h2><span class="nn">10</span>Buyouts (desde 2022)</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿En qué consiste? En quitarte, pagando con rondas del draft, años de contrato de algún jugador que no vayas a utilizar más, enviándolo a la FA.</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuántos años puedo quitarme? Como máximo la mitad del contrato; con años impares se puede quitar un año más.</p>
+<p class="rl"><b class="lt">c)</b> ¿Cuánto cuesta? Una segunda ronda por un año, una primera ronda por dos años y una primera + una segunda por tres años. Ejemplo: Samuel Girard (5 años) hace buyout de tres años: el dueño da una primera + una segunda y el jugador pasa a la parte negra del Excel, donde mantiene los dos años de contrato restantes hasta acabarlos.</p>
+<div class="scroll"><table class="nt"><thead><tr><th>Años que se quitan</th><th>Precio</th></tr></thead><tbody><tr><td>1 año</td><td>Una 2ª ronda</td></tr><tr><td>2 años</td><td>Una 1ª ronda</td></tr><tr><td>3 años</td><td>Una 1ª + una 2ª ronda</td></tr></tbody></table></div><p class="sm mut" style="margin-left:22px">Ejemplo en el Excel: Samuel Girard · Buyout · 2021 · 2023 · 2 · 2 · 1</p>
+<p class="rl"><b class="lt">d)</b> ¿Puedo comprar el contrato entero de un jugador? No: tras el pago tendrá que quedarse en la zona negra con, al menos, un año de contrato. Si un jugador tiene dos años de contrato, solo se podrá comprar uno.</p>
+<p class="rl"><b class="lt">e)</b> ¿Cuándo se puede hacer? Tras acabar la temporada y hasta el día antes de la subasta.</p>
+<p class="rl"><b class="lt">f)</b> ¿Cuántos buyouts puede hacer cada equipo? Hasta dos por temporada.</p>
+</div></section>
+<section class="card nr" id="nr11"><div class="ch"><h2><span class="nn">11</span>Partidos mínimos</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Mínimo de partidos por posición (desde la temporada 26/27 el mínimo sube de 72 a 74 por posición y de 72 a 78 para los goalies):</p>
+<div class="scroll"><table class="nt"><thead><tr><th>Posición</th><th class="n">Partidos</th></tr></thead><tbody><tr><td>Centros (C)</td><td class="n">296</td></tr><tr><td>Alas izquierdos (LW)</td><td class="n">296</td></tr><tr><td>Alas derechos (RW)</td><td class="n">296</td></tr><tr><td>Defensas (D)</td><td class="n">444</td></tr><tr><td>Porteros (G)</td><td class="n">78</td></tr><tr><td><b>Total</b></td><td class="n"><b>1410</b></td></tr></tbody></table></div>
+<p class="rl"><b class="lt">b)</b> Sanciones: por no llegar al mínimo, el equipo baja un puesto en la subasta por cada cinco partidos por debajo del mínimo en cada posición.</p>
+<ul>
+<li>Además, desde la temporada 2024/25:</li>
+<li>1. No llegar al mínimo en una posición: tu primera ronda, si te pertenece, no entra en la lotería, por lo que puedes perder hasta tres puestos en el draft.</li>
+<li>2. No llegar al mínimo en dos posiciones: tu primera ronda, si te pertenece, pasa al final de la primera ronda. Si hay más sancionados, el último será el que en menos posiciones haya llegado al mínimo o, en caso de empate, el peor clasificado; todos pasan a los últimos puestos de la primera ronda.</li>
+<li>3. No llegar al mínimo en tres posiciones o más: todas tus rondas que te pertenezcan pasan a ser el último pick de cada ronda.</li>
+<li>Desde la temporada 2026/27, no llegar al mínimo de partidos hará que las estadísticas porcentuales (por ejemplo GAA y SV% en portería, y FO% y PPG en jugadores) dejen de contar, y la clasificación se recalculará sin sumar puntos en esas categorías.</li>
+</ul>
+</div></section>
+<section class="card nr" id="nr12"><div class="ch"><h2><span class="nn">12</span>Bonificaciones</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> Un año más de contrato al equipo que más posiciones suba de un año a otro. En caso de empate, gana el equipo peor clasificado.</p>
+</div></section>
+<section class="card nr" id="nr13"><div class="ch"><h2><span class="nn">13</span>Penalizaciones</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> No llegar al mínimo de partidos (explicado en el punto 11).</p>
+<p class="rl"><b class="lt">b)</b> "Tanking": si se demuestra claramente que un equipo hace tanking sin ningún tipo de explicación, podrá ser expulsado de la liga automáticamente. Es tanking dejar sin jugar a tus mejores jugadores; no es lo mismo que reconstruir alineando lo mejor que se tiene.</p>
+<p class="rl"><b class="lt">c)</b> "Dejarse caer": un año menos de contrato al equipo que más posiciones pierda de una temporada a otra. <i>En caso de empate, todos los equipos empatados serán penalizados con un año menos.</i></p>
+</div></section>
+<section class="card nr" id="nr14"><div class="ch"><h2><span class="nn">14</span>Cambio de temporada</h2></div><div class="cb">
+<p><i>Parte de esta información ya está explicada antes; aquí se ordena cronológicamente.</i></p>
+<p class="rl"><b class="lt">a)</b> En cuanto acabe la liga, cada equipo debe enviar por privado al comisionado los jugadores sobre los que mantiene sus derechos para la subasta, con un máximo de 21 y sin mínimo. Se pueden dejar fuera del roster todos los jugadores que no vayamos a renovar para evitar que salgan a subasta.</p>
+<p class="rl"><b class="lt">b)</b> Los jugadores con contrato pero fuera del roster siguen sumando sus años a nuestro salary cap mientras otro GM no los fiche con su contrato actual. Pueden ser propuestos en subasta, empezando la puja con los años de contrato actuales y pasando los derechos de tanteo al equipo que los propone.</p>
+<p class="rl"><b class="lt">c)</b> La agencia libre se cierra en el mismo momento en que acaba la temporada regular de la NHL.</p>
+<p class="rl"><b class="lt">d)</b> El mercado se mantiene abierto 48 h tras el cierre, para moverse y preparar la subasta y el draft.</p>
+<p class="rl"><b class="lt">e)</b> Terminadas esas 48 h, hay 48 h más para enviar al comisionado la lista de jugadores sobre los que tenemos derechos en la subasta: un máximo de 17, todos con contrato con nuestro equipo en el momento del cierre del mercado (no se pueden escoger FA ni jugadores con contrato con otros equipos).</p>
+<p class="rl"><b class="lt">f)</b> Publicadas las plantillas, se sube de nuevo el cuadro de contratos y desde ese momento empieza la temporada siguiente, con los años contractuales nuevos, y se reabre el mercado de traspasos (la FA sigue cerrada hasta 24 h después de la subasta).</p>
+<p class="rl"><b class="lt">g)</b> El draft empieza en el momento en que acaba el draft real, con 12 horas tras la elección anterior para publicar la nuestra en el grupo de WhatsApp.</p>
+<p class="rl"><b class="lt">h)</b> El mercado permanece abierto durante el draft.</p>
+<p class="rl"><b class="lt">i)</b> Se acordará una fecha para la subasta; el mercado se cerrará 24 horas antes y se reabrirá cuando se mande el primer cuadro de contratos tras la subasta.</p>
+<ul>
+<li>Esta liga está abierta a mejoras: todos sus componentes son libres de proponer ideas para mejorarla.</li>
+</ul>
+</div></section>
+<section class="card nr" id="nr15"><div class="ch"><h2><span class="nn">15</span>La Copa</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿Quién juega la copa y cuándo? El primer lunes de enero de cada temporada dará comienzo la copa y los emparejamientos se hacen según la clasificación final de la temporada anterior. Los cuatro primeros pasan directos a la tercera ronda; del quinto al décimo pasan directos a la segunda ronda, donde se enfrentan a los clasificados de la primera ronda, que disputan del undécimo al decimocuarto. Los ganadores de cada eliminatoria pasan a la siguiente ronda, cuyos cruces se sortean con sortea2.com. Los ganadores de la tercera ronda juegan las semifinales (también por sorteo) y los dos vencedores, la final. Cuando se sepa el fin de semana del All-Star, alguna semana se moverá para que no coincida.</p>
+<ul>
+<li><b>1ª ronda</b> (2 semanas, a finales de noviembre o principios de diciembre): sorteo entre el 11º, 12º, 13º y 14º de la temporada anterior.</li>
+<li><b>2ª ronda</b> (2 semanas, con una de descanso tras la 1ª): sorteo entre los dos clasificados de la 1ª ronda y del 5º al 10º de la temporada anterior.</li>
+<li><b>3ª ronda</b> (2 semanas, con una de descanso tras la 2ª): sorteo entre los cuatro clasificados de la 2ª ronda y del 1º al 4º de la temporada anterior.</li>
+<li><b>Semifinales</b> (2 semanas, con una de descanso): sorteo entre los cuatro clasificados de la 3ª ronda.</li>
+<li><b>Final</b> (2 semanas, con una de descanso tras las semifinales): los ganadores de las semifinales.</li>
+</ul>
+<p class="rl"><b class="lt">b)</b> ¿Cómo se resuelven las eliminatorias? Cada eliminatoria dura dos semanas y se usan los partidos por posición. Como en la liga regular, cada categoría ganada cuenta como un gol, y el resultado se decide con las mismas categorías de la liga. Ejemplo (con solo cuatro categorías): el equipo A tiene 4 goles, 3 asistencias, −3 en +/- y 2 PPG; el equipo B, 2 goles, 4 asistencias, +1 y 2 PPG. Resultado: A 1–2 B (A gana en goles, B en asistencias y +/-, empate en PPG).</p>
+<p class="rl"><b class="lt">c)</b> ¿Cuántos partidos por posición? En total se contabilizan 4 partidos por posición: 12 para los C, 12 para los LW, 12 para los RW, 16 para los D y 4 para los G. Cuentan los primeros partidos jugados desde el inicio de las dos semanas: si los primeros días alineamos a todos, acabaremos antes y esperaremos a que acabe el rival. Si queda un partido por jugar en una posición, cuentan las estadísticas del jugador de arriba; en defensa, si quedan menos partidos que jugadores alineados, cuentan los de los de arriba. <i>Para ganar la eliminatoria hay que estar atento al hacer las líneas y colocar a los mejores en cada puesto.</i></p>
+<p class="rl"><b class="lt">d)</b> ¿Es obligatorio jugar todos los partidos? En los jugadores de campo no (no jugarlos solo nos perjudica a nosotros), pero sí hay que jugar los 4 partidos de portero. Si no, el equipo pierde en GAA y SV%, da igual lo que hayan hecho sus porteros.</p>
+<p class="rl"><b class="lt">e)</b> ¿Y si no me conviene alinear a todos para la liga? Podemos dejar huecos vacíos en la liga y avisar en el grupo de WhatsApp, siempre antes de que empiece su partido, de qué jugadores usaremos para la copa. Ejemplo: un equipo con muchos partidos de centro alinea solo a Brayden Point de C y deja el otro hueco vacío, y avisa por WhatsApp de que su acompañante en la copa esa jornada será Sidney Crosby.</p>
+<p class="rl"><b class="lt">f)</b> En caso de empate, ¿cómo se desempata?</p>
+<ul>
+<li>1. Goles (G): gana el equipo con más goles.</li>
+<li>2. Goles en powerplay (PPG, desde la 20/21).</li>
+<li>3. Porcentaje de paradas (SV%).</li>
+<li>4. Paradas (SV).</li>
+<li>5. Equipo mejor clasificado en el momento de empezar la eliminatoria.</li>
+</ul>
+<p class="rl"><b class="lt">g)</b> Estadísticas que puntúan: las mismas que en la liga regular (punto 1 h), con BG4, FO%, TOISH y W valiendo 0,5 puntos.</p>
+</div></section>
+<section class="card nr" id="nr16"><div class="ch"><h2><span class="nn">16</span>Draft de expansión</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿Cuántos equipos se añaden? Los que creamos convenientes según vaya la liga, como máximo dos por temporada y con al menos dos temporadas entre expansión y expansión.</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuántos jugadores puede proteger cada equipo? Como máximo once, de los que solo dos pueden ser porteros.</p>
+<p class="rl"><b class="lt">c)</b> ¿Cuántos jugadores se pueden quitar a cada equipo? Como mucho dos de los desprotegidos.</p>
+<p class="rl"><b class="lt">d)</b> ¿Cuántos jugadores podrán coger los nuevos? Como mucho dos por equipo, si el otro nuevo no los ha elegido ya, y deben acabar el draft de expansión con 17 jugadores, dos de ellos porteros. No es obligatorio escoger jugadores de equipos de la liga: pueden coger agentes libres.</p>
+<p class="rl"><b class="lt">e)</b> ¿Cómo quedan los contratos? Los elegidos de equipos de la liga mantienen el contrato que tenían. A los elegidos de la agencia libre, el equipo les dará de 1 a 6 años.</p>
+<p class="rl"><b class="lt">f)</b> ¿Se pueden elegir jugadores que no estén en Yahoo? Sí, siempre que no tengan que ser drafteados en el futuro ni algún equipo de la liga tenga sus derechos.</p>
+<p class="rl"><b class="lt">g)</b> ¿Orden de elección? Por sorteo: el primero elige un jugador, el segundo dos y luego de dos en dos hasta tener los 15 jugadores. Al terminar, deciden los años de los agentes libres seleccionados.</p>
+<p class="rl"><b class="lt">h)</b> ¿Cuántas papeletas tendrán en el sorteo del draft? Las mismas que el 9º clasificado (100 papeletas).</p>
+<p class="rl"><b class="lt">i)</b> ¿En qué orden eligen desde la segunda ronda? Detrás del cuarto, alternándose: el que quede delante en el sorteo elige sexto en segunda ronda, quinto en tercera, sexto en cuarta y quinto en quinta; el otro, al revés.</p>
+</div></section>
+<section class="card nr" id="nr17"><div class="ch"><h2><span class="nn">17</span>Porra anual</h2></div><div class="cb">
+<p class="rl"><b class="lt">a)</b> ¿Desde cuándo? Desde la temporada 2020/21.</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuándo se hace? Hasta el día antes de empezar la temporada, enviándola al grupo de WhatsApp.</p>
+<p class="rl"><b class="lt">c)</b> ¿En qué consiste? Adivinar los tres primeros de la temporada regular y el campeón de copa.</p>
+<p class="rl"><b class="lt">d)</b> ¿Cómo puntúa? Acertar el campeón de liga vale 14 puntos, el segundo 13, el tercero 12 y el campeón de copa 10; se resta un punto por cada posición de distancia en liga (o ronda en copa). Ejemplo: apuesta 1º Jets, 2º Eagles, 3º Ho Chi Min y copa Sabres; resultado 1º Jets, Eagles 6º, Ho Chi Min 9º y Sabres en semifinal: 14 + 9 + 7 + 8 = 39 puntos.</p>
+<p class="rl"><b class="lt">e)</b> ¿Cómo se decide el ganador? El que más puntos tenga; si hay empate, el que tenga más aciertos, y si sigue el empate habrá dos ganadores.</p>
+<p class="rl"><b class="lt">f)</b> ¿Premio? Un año gratis en el Excel para la temporada siguiente.</p>
+</div></section>
+<section class="card nr" id="nr18"><div class="ch"><h2><span class="nn">18</span>Premium y premios</h2></div><div class="cb">
+<p>Desde la temporada 2025/26 se juega en modo Premium (para las nuevas estadísticas) y hay premios a final de temporada. Cada uno paga 20 € por temporada; el Premium cuesta 111,20 €, así que sobran 168,80 € para premios.</p>
+<ul>
+<li><b>Ganador de liga:</b> camiseta de su jugador estrella + 50 €</li>
+<li><b>Segundo:</b> 30 €</li>
+<li><b>Tercero:</b> lo que sobre del precio de la camiseta</li>
+<li><b>Ganador de la copa:</b> 40 €</li>
+</ul>
+</div></section></div><div class="empty" id="nrnone" hidden>Nada coincide con la búsqueda.</div></template>
 </body>
 </html>
