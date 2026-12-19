@@ -318,6 +318,7 @@ function match(m,live){
  <div class="sc">${fmt(m.sa)}<i>-</i>${fmt(m.sb)}</div>
  <div class="b ${m.w==='b'?'w':''}">${tm(m.b)}${live?`<div class="pj">${pb}/${tot} partidos</div><div class="prog"><span style="width:${pb/tot*100}%"></span></div>`:''}</div></div>
  ${m.err&&live?`<div class="cb sm mut" style="padding-top:0">Marcador provisional: un equipo aún no tiene partidos de portero.</div>`:''}
+ ${m.tb?`<div class="cb sm" style="padding-top:0;color:var(--mut)">${esc(m.tb)}${live?' (si acabara así)':''}.</div>`:''}
  ${cats.length?`<details class="cat"><summary>Ver categorías</summary><div class="scroll"><table class="catt"><thead><tr><th>${esc(m.a)}</th><th></th><th>Cat.</th><th></th><th>${esc(m.b)}</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.l)}</td><td class="${c.pl==='1'?'pt1':''}">${esc(c.pl)}</td><td><b>${esc(c.k)}</b></td><td class="${c.pr==='1'?'pt1':''}">${esc(c.pr)}</td><td>${esc(c.r)}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}
 function rounds(c,live){
  return c.rounds.map(r=>`<div class="card"><div class="ch"><h2>${esc(r.name)}</h2><span class="r sm mut">${esc(r.period.replace(/^.*? - /i,''))}</span></div>${r.matches.length?r.matches.map(m=>match(m,live)).join(''):'<div class="empty">Cruces por sortear.</div>'}${r.matches.some(m=>!m.a&&m.sa)?'<div class="cb sm mut">La hoja no guarda los nombres de esta ronda.</div>':''}</div>`).join('')}
