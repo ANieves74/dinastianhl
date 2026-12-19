@@ -140,6 +140,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 .nr .lt{display:inline-block;width:22px;text-indent:0;color:var(--blue)}
 .nr ul{margin:-3px 0 11px 22px;padding-left:18px}
 .nr li{margin:3px 0}
+.nr li.num{list-style:none;margin-left:-18px}
 .nt{width:auto;margin:4px 0 12px 22px}
 .nt th,.nt td{padding:6px 10px}
 </style>
@@ -318,7 +319,7 @@ function match(m,live){
  <div class="sc">${fmt(m.sa)}<i>-</i>${fmt(m.sb)}</div>
  <div class="b ${m.w==='b'?'w':''}">${tm(m.b)}${live?`<div class="pj">${pb}/${tot} partidos</div><div class="prog"><span style="width:${pb/tot*100}%"></span></div>`:''}</div></div>
  ${m.err&&live?`<div class="cb sm mut" style="padding-top:0">Marcador provisional: un equipo aún no tiene partidos de portero.</div>`:''}
- ${m.tb?`<div class="cb sm" style="padding-top:0;color:var(--mut)">${esc(m.tb)}${live?' (si acabara así)':''}.</div>`:''}
+ ${m.tb?`<div class="cb sm" style="padding-top:0;color:var(--mut)">${esc(m.tb)}.</div>`:''}
  ${cats.length?`<details class="cat"><summary>Ver categorías</summary><div class="scroll"><table class="catt"><thead><tr><th>${esc(m.a)}</th><th></th><th>Cat.</th><th></th><th>${esc(m.b)}</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.l)}</td><td class="${c.pl==='1'?'pt1':''}">${esc(c.pl)}</td><td><b>${esc(c.k)}</b></td><td class="${c.pr==='1'?'pt1':''}">${esc(c.pr)}</td><td>${esc(c.r)}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}
 function rounds(c,live){
  return c.rounds.map(r=>`<div class="card"><div class="ch"><h2>${esc(r.name)}</h2><span class="r sm mut">${esc(r.period.replace(/^.*? - /i,''))}</span></div>${r.matches.length?r.matches.map(m=>match(m,live)).join(''):'<div class="empty">Cruces por sortear.</div>'}${r.matches.some(m=>!m.a&&m.sa)?'<div class="cb sm mut">La hoja no guarda los nombres de esta ronda.</div>':''}</div>`).join('')}
@@ -454,7 +455,7 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 </div></section>
 <section class="card nr" id="nr5"><div class="ch"><h2><span class="nn">5</span>Agentes libres sin restricción</h2></div><div class="cb">
 <p class="rl"><b class="lt">a)</b> Son los jugadores que están en la agencia libre sin contrato con ningún equipo.</p>
-<p class="rl"><b class="lt">b)</b> ¿Cuándo se pueden incorporar? En la subasta, al término de la lista, o durante la temporada, dándoles solo un año de contrato, siempre que aparezcan en la aplicación de Yahoo y podamos incorporarlos a nuestro equipo dentro de ella.</p>
+<p class="rl"><b class="lt">b)</b> ¿Cuándo se pueden incorporar? En la subasta, al término de la lista, o durante la temporada, dándoles solo un año de contrato, siempre que aparezcan en Fantrax y podamos incorporarlos a nuestro equipo allí.</p>
 </div></section>
 <section class="card nr" id="nr6"><div class="ch"><h2><span class="nn">6</span>Draft</h2></div><div class="cb">
 <p class="rl"><b class="lt">a)</b> ¿En directo? No.</p>
@@ -464,11 +465,11 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 <p class="rl"><b class="lt">e)</b> ¿Cómo funciona el sorteo del draft? Desde el draft de 2025 el sorteo es lo más real posible. Se sortea con el número de papeletas de la tabla, pero solo escalan puestos los equipos que queden entre los tres primeros del sorteo: escalan de tercero a primero y con un máximo de seis puestos.</p>
 <ul>
 <li>Ejemplo: Salou Spacejamers queda campeón de liga; su ronda (le pertenezca o no) va al sorteo con 10 papeletas. Si gana el sorteo solo podrá escalar seis puestos, por lo que su ronda será el pick 8.</li>
-<li>Ejemplo 2: Jurassic Raptors queda octavo; su ronda (le pertenezca o no) va al sorteo con 70 papeletas. Si gana el sorteo solo podrá escalar seis puestos, por lo que pasaría a ser el pick 2.</li>
+<li>Ejemplo 2: Jurassic Raptors queda octavo; su ronda (le pertenezca o no) va al sorteo con 80 papeletas. Si gana el sorteo solo podrá escalar seis puestos, por lo que pasaría a ser el pick 2.</li>
 </ul>
 <p class="rl"><b class="lt">f)</b> Número de papeletas por posición (solo primera ronda):</p>
 <div class="scroll"><table class="nt"><thead><tr><th>Clasificación</th><th class="n">14º</th><th class="n">13º</th><th class="n">12º</th><th class="n">11º</th><th class="n">10º</th><th class="n">9º</th><th class="n">8º</th><th class="n">7º</th><th class="n">6º</th><th class="n">5º</th><th class="n">4º</th><th class="n">3º</th><th class="n">2º</th><th class="n">1º</th></tr></thead><tbody><tr><td>Papeletas</td><td class="n">250</td><td class="n">200</td><td class="n">150</td><td class="n">125</td><td class="n">100</td><td class="n">90</td><td class="n">80</td><td class="n">70</td><td class="n">60</td><td class="n">50</td><td class="n">40</td><td class="n">30</td><td class="n">20</td><td class="n">10</td></tr></tbody></table></div>
-<p class="rl"><b class="lt">g)</b> A cada elección del draft se le puede dar el contrato que el GM considere oportuno, siempre que no supere los 3 años y los 64 años de salary cap del equipo.</p>
+<p class="rl"><b class="lt">g)</b> A cada elección del draft se le puede dar el contrato que el GM considere oportuno, siempre que no supere los 3 años ni el máximo de años del equipo (78 desde la 26/27; antes 64).</p>
 <ul>
 <li>Se puede no ofrecer contrato de entrada a un seleccionado: quedará fuera del roster sin contrato y sus derechos pertenecerán al equipo que lo drafteó (o al que los recibió en un traspaso) durante las siguientes cuatro temporadas (hasta antes del término de la cuarta temporada tras la elección). En todo momento se le podrá ofrecer contrato de uno a tres años, como si fuera un FA, pasando a formar parte del equipo y teniendo que cortar a otro jugador o colocar a alguien en IR.</li>
 <li>Ejemplo: elegimos al "Jugador 1" en el draft de 2019 y le damos 3 años de contrato: pasa a formar parte del roster.</li>
@@ -485,14 +486,14 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 <p class="rl"><b class="lt">i)</b> Los equipos que tengan 17 jugadores en plantilla en el momento de hacer su elección deberán decir qué jugador va a la FA cuando la hacen, en caso de ofrecerle contrato de entrada.</p>
 </div></section>
 <section class="card nr" id="nr7"><div class="ch"><h2><span class="nn">7</span>Jugadores con contrato cortados</h2></div><div class="cb">
-<p class="rl"><b class="lt">a)</b> Tantos como se puedan tener sin superar el salary cap (64).</p>
+<p class="rl"><b class="lt">a)</b> Tantos como se puedan tener sin superar el máximo de años del equipo (78 desde la 26/27; antes 64).</p>
 </div></section>
 <section class="card nr" id="nr8"><div class="ch"><h2><span class="nn">8</span>Rondas del draft</h2></div><div class="cb">
 <p class="rl"><b class="lt">a)</b> ¿Cuántas por equipo? De entrada, cuatro rondas del draft por equipo. La primera es la única que se sortea; las siguientes van en orden inverso a la clasificación final.</p>
 <p class="rl"><b class="lt">b)</b> ¿Hasta cuántos años por delante puedes traspasar tus rondas? Máximo 5 años por delante (por ejemplo, en 2019 solo eran válidas las rondas hasta 2024).</p>
 </div></section>
 <section class="card nr" id="nr9"><div class="ch"><h2><span class="nn">9</span>Traspasos</h2></div><div class="cb">
-<p class="rl"><b class="lt">a)</b> ¿Cuándo se da por cerrado un traspaso? Cuando los dos equipos lo aceptan en Yahoo y se hace efectivo. Es obligatorio que uno de los dos mánagers informe del acuerdo en el grupo de WhatsApp.</p>
+<p class="rl"><b class="lt">a)</b> ¿Cuándo se da por cerrado un traspaso? Cuando los dos equipos lo aceptan en Fantrax y se hace efectivo. Es obligatorio que uno de los dos mánagers informe del acuerdo en el grupo de WhatsApp.</p>
 <p class="rl"><b class="lt">b)</b> ¿Cuánto tarda en hacerse efectivo? Es inmediato una vez las dos partes lo aceptan.</p>
 <p class="rl"><b class="lt">c)</b> ¿Vetar? Sí, dirigiendo la petición al comisionado y con un quórum del 50 % + 1 de todos los mánagers no implicados. El espíritu de la norma es evitar que la gente más novata acabe regalando a sus estrellas. Se mantiene el anonimato de quien propone el veto. Hay 72 h para vetar un traspaso.</p>
 </div></section>
@@ -511,9 +512,9 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 <p class="rl"><b class="lt">b)</b> Sanciones: por no llegar al mínimo, el equipo baja un puesto en la subasta por cada cinco partidos por debajo del mínimo en cada posición.</p>
 <ul>
 <li>Además, desde la temporada 2024/25:</li>
-<li>1. No llegar al mínimo en una posición: tu primera ronda, si te pertenece, no entra en la lotería, por lo que puedes perder hasta tres puestos en el draft.</li>
-<li>2. No llegar al mínimo en dos posiciones: tu primera ronda, si te pertenece, pasa al final de la primera ronda. Si hay más sancionados, el último será el que en menos posiciones haya llegado al mínimo o, en caso de empate, el peor clasificado; todos pasan a los últimos puestos de la primera ronda.</li>
-<li>3. No llegar al mínimo en tres posiciones o más: todas tus rondas que te pertenezcan pasan a ser el último pick de cada ronda.</li>
+<li class="num">1. No llegar al mínimo en una posición: tu primera ronda, si te pertenece, no entra en la lotería, por lo que puedes perder hasta tres puestos en el draft.</li>
+<li class="num">2. No llegar al mínimo en dos posiciones: tu primera ronda, si te pertenece, pasa al final de la primera ronda. Si hay más sancionados, el último será el que en menos posiciones haya llegado al mínimo o, en caso de empate, el peor clasificado; todos pasan a los últimos puestos de la primera ronda.</li>
+<li class="num">3. No llegar al mínimo en tres posiciones o más: todas tus rondas que te pertenezcan pasan a ser el último pick de cada ronda.</li>
 <li>Desde la temporada 2026/27, no llegar al mínimo de partidos hará que las estadísticas porcentuales (por ejemplo GAA y SV% en portería, y FO% y PPG en jugadores) dejen de contar, y la clasificación se recalculará sin sumar puntos en esas categorías.</li>
 </ul>
 </div></section>
@@ -541,7 +542,7 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 </ul>
 </div></section>
 <section class="card nr" id="nr15"><div class="ch"><h2><span class="nn">15</span>La Copa</h2></div><div class="cb">
-<p class="rl"><b class="lt">a)</b> ¿Quién juega la copa y cuándo? El primer lunes de enero de cada temporada dará comienzo la copa y los emparejamientos se hacen según la clasificación final de la temporada anterior. Los cuatro primeros pasan directos a la tercera ronda; del quinto al décimo pasan directos a la segunda ronda, donde se enfrentan a los clasificados de la primera ronda, que disputan del undécimo al decimocuarto. Los ganadores de cada eliminatoria pasan a la siguiente ronda, cuyos cruces se sortean con sortea2.com. Los ganadores de la tercera ronda juegan las semifinales (también por sorteo) y los dos vencedores, la final. Cuando se sepa el fin de semana del All-Star, alguna semana se moverá para que no coincida.</p>
+<p class="rl"><b class="lt">a)</b> ¿Quién juega la copa y cuándo? La copa se juega durante la temporada regular (la 1ª ronda empieza a finales de noviembre o principios de diciembre) y los emparejamientos se hacen según la clasificación final de la temporada anterior. Los cuatro primeros pasan directos a la tercera ronda; del quinto al décimo pasan directos a la segunda ronda, donde se enfrentan a los clasificados de la primera ronda, que disputan del undécimo al decimocuarto. Los ganadores de cada eliminatoria pasan a la siguiente ronda, cuyos cruces se sortean con sortea2.com. Los ganadores de la tercera ronda juegan las semifinales (también por sorteo) y los dos vencedores, la final. Cuando se sepa el fin de semana del All-Star, alguna semana se moverá para que no coincida.</p>
 <ul>
 <li><b>1ª ronda</b> (2 semanas, a finales de noviembre o principios de diciembre): sorteo entre el 11º, 12º, 13º y 14º de la temporada anterior.</li>
 <li><b>2ª ronda</b> (2 semanas, con una de descanso tras la 1ª): sorteo entre los dos clasificados de la 1ª ronda y del 5º al 10º de la temporada anterior.</li>
@@ -549,19 +550,23 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 <li><b>Semifinales</b> (2 semanas, con una de descanso): sorteo entre los cuatro clasificados de la 3ª ronda.</li>
 <li><b>Final</b> (2 semanas, con una de descanso tras las semifinales): los ganadores de las semifinales.</li>
 </ul>
-<p class="rl"><b class="lt">b)</b> ¿Cómo se resuelven las eliminatorias? Cada eliminatoria dura dos semanas y se usan los partidos por posición. Como en la liga regular, cada categoría ganada cuenta como un gol, y el resultado se decide con las mismas categorías de la liga. Ejemplo (con solo cuatro categorías): el equipo A tiene 4 goles, 3 asistencias, −3 en +/- y 2 PPG; el equipo B, 2 goles, 4 asistencias, +1 y 2 PPG. Resultado: A 1–2 B (A gana en goles, B en asistencias y +/-, empate en PPG).</p>
-<p class="rl"><b class="lt">c)</b> ¿Cuántos partidos por posición? En total se contabilizan 4 partidos por posición: 12 para los C, 12 para los LW, 12 para los RW, 16 para los D y 4 para los G. Cuentan los primeros partidos jugados desde el inicio de las dos semanas: si los primeros días alineamos a todos, acabaremos antes y esperaremos a que acabe el rival. Si queda un partido por jugar en una posición, cuentan las estadísticas del jugador de arriba; en defensa, si quedan menos partidos que jugadores alineados, cuentan los de los de arriba. <i>Para ganar la eliminatoria hay que estar atento al hacer las líneas y colocar a los mejores en cada puesto.</i></p>
+<p class="rl"><b class="lt">b)</b> ¿Cómo se resuelven las eliminatorias? Cada eliminatoria dura dos semanas. Se suman las estadísticas de los partidos de cada equipo y se comparan categoría por categoría: quien gana una categoría se lleva sus puntos (1 punto, o 0,5 en BG4, FO%, TOISH y W) y quien la pierde no suma nada. El marcador del cruce es la suma de esos puntos (por ejemplo 7,5–4,5), y pasa de ronda quien más puntos tenga. Los goles son una categoría más: valen lo mismo que las asistencias o los hits y no deciden el cruce, salvo en caso de empate (apartado f).</p>
+<ul>
+<li>Ejemplo con solo cuatro categorías: el equipo A tiene 4 goles, 3 asistencias, 20 hits y 2 PPG; el equipo B, 2 goles, 4 asistencias, 25 hits y 2 PPG. A gana en goles (1 punto) y B en asistencias y hits (2 puntos); en PPG empatan y nadie puntúa. Resultado: A 1–2 B, aunque A haya marcado más goles.</li>
+</ul>
+<p class="rl"><b class="lt">c)</b> ¿Cuántos partidos por posición? Cada hueco de la alineación juega 4 partidos: 16 para los C (4 huecos), 16 para los LW (4 huecos), 16 para los RW (4 huecos), 24 para los D (6 huecos) y 4 para el G; 76 partidos en total. Cuentan los primeros partidos jugados desde el inicio de las dos semanas: si los primeros días alineamos a todos, acabaremos antes y esperaremos a que acabe el rival. Si queda un partido por jugar en una posición, cuentan las estadísticas del jugador de arriba; en defensa, si quedan menos partidos que jugadores alineados, cuentan los de los de arriba. <i>Para ganar la eliminatoria hay que estar atento al hacer las líneas y colocar a los mejores en cada puesto.</i></p>
 <p class="rl"><b class="lt">d)</b> ¿Es obligatorio jugar todos los partidos? En los jugadores de campo no (no jugarlos solo nos perjudica a nosotros), pero sí hay que jugar los 4 partidos de portero. Si no, el equipo pierde en GAA y SV%, da igual lo que hayan hecho sus porteros.</p>
 <p class="rl"><b class="lt">e)</b> ¿Y si no me conviene alinear a todos para la liga? Podemos dejar huecos vacíos en la liga y avisar en el grupo de WhatsApp, siempre antes de que empiece su partido, de qué jugadores usaremos para la copa. Ejemplo: un equipo con muchos partidos de centro alinea solo a Brayden Point de C y deja el otro hueco vacío, y avisa por WhatsApp de que su acompañante en la copa esa jornada será Sidney Crosby.</p>
-<p class="rl"><b class="lt">f)</b> En caso de empate, ¿cómo se desempata?</p>
+<p class="rl"><b class="lt">f)</b> ¿Y si el cruce acaba empatado a puntos? Solo entonces, cuando terminan las dos semanas con el marcador igualado (por ejemplo 7–7), se desempata mirando estos totales, por este orden, hasta que uno sea mayor:</p>
 <ul>
-<li>1. Goles (G): gana el equipo con más goles.</li>
-<li>2. Goles en powerplay (PPG, desde la 20/21).</li>
-<li>3. Porcentaje de paradas (SV%).</li>
-<li>4. Paradas (SV).</li>
-<li>5. Equipo mejor clasificado en el momento de empezar la eliminatoria.</li>
+<li class="num">1. Goles (G): pasa el equipo que haya marcado más goles en total.</li>
+<li class="num">2. Si siguen igualados, goles en powerplay (PPG, desde la 20/21).</li>
+<li class="num">3. Si siguen igualados, porcentaje de paradas (SV%).</li>
+<li class="num">4. Si siguen igualados, paradas (SV).</li>
+<li class="num">5. Si siguen igualados en todo, pasa el equipo mejor clasificado en la liga al empezar la eliminatoria.</li>
+<li>En la web, mientras un cruce en juego va empatado se indica quién pasaría si acabara así; es solo orientativo hasta que terminen las dos semanas.</li>
 </ul>
-<p class="rl"><b class="lt">g)</b> Estadísticas que puntúan: las mismas que en la liga regular (punto 1 h), con BG4, FO%, TOISH y W valiendo 0,5 puntos.</p>
+<p class="rl"><b class="lt">g)</b> Estadísticas que puntúan: las mismas que en la liga regular (punto 1 h). Valen 1 punto cada una, salvo BG4, FO%, TOISH y W, que valen 0,5 puntos (desde la temporada 2025/26).</p>
 </div></section>
 <section class="card nr" id="nr16"><div class="ch"><h2><span class="nn">16</span>Draft de expansión</h2></div><div class="cb">
 <p class="rl"><b class="lt">a)</b> ¿Cuántos equipos se añaden? Los que creamos convenientes según vaya la liga, como máximo dos por temporada y con al menos dos temporadas entre expansión y expansión.</p>
@@ -569,9 +574,9 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 <p class="rl"><b class="lt">c)</b> ¿Cuántos jugadores se pueden quitar a cada equipo? Como mucho dos de los desprotegidos.</p>
 <p class="rl"><b class="lt">d)</b> ¿Cuántos jugadores podrán coger los nuevos? Como mucho dos por equipo, si el otro nuevo no los ha elegido ya, y deben acabar el draft de expansión con 17 jugadores, dos de ellos porteros. No es obligatorio escoger jugadores de equipos de la liga: pueden coger agentes libres.</p>
 <p class="rl"><b class="lt">e)</b> ¿Cómo quedan los contratos? Los elegidos de equipos de la liga mantienen el contrato que tenían. A los elegidos de la agencia libre, el equipo les dará de 1 a 6 años.</p>
-<p class="rl"><b class="lt">f)</b> ¿Se pueden elegir jugadores que no estén en Yahoo? Sí, siempre que no tengan que ser drafteados en el futuro ni algún equipo de la liga tenga sus derechos.</p>
+<p class="rl"><b class="lt">f)</b> ¿Se pueden elegir jugadores que no estén en Fantrax? Sí, siempre que no tengan que ser drafteados en el futuro ni algún equipo de la liga tenga sus derechos.</p>
 <p class="rl"><b class="lt">g)</b> ¿Orden de elección? Por sorteo: el primero elige un jugador, el segundo dos y luego de dos en dos hasta tener los 15 jugadores. Al terminar, deciden los años de los agentes libres seleccionados.</p>
-<p class="rl"><b class="lt">h)</b> ¿Cuántas papeletas tendrán en el sorteo del draft? Las mismas que el 9º clasificado (100 papeletas).</p>
+<p class="rl"><b class="lt">h)</b> ¿Cuántas papeletas tendrán en el sorteo del draft? Las mismas que el 9º clasificado (ver la tabla del punto 6).</p>
 <p class="rl"><b class="lt">i)</b> ¿En qué orden eligen desde la segunda ronda? Detrás del cuarto, alternándose: el que quede delante en el sorteo elige sexto en segunda ronda, quinto en tercera, sexto en cuarta y quinto en quinta; el otro, al revés.</p>
 </div></section>
 <section class="card nr" id="nr17"><div class="ch"><h2><span class="nn">17</span>Porra anual</h2></div><div class="cb">
