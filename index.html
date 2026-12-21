@@ -66,7 +66,7 @@ select,input[type=search]{background:var(--card);border:1px solid var(--line);bo
 .tcard:hover{text-decoration:none;border-color:var(--blue)}
 .tcard b{display:block;font-size:16px}
 .hero{color:#fff;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.hero h1{margin:0;color:#fff}
+.hero h1{margin:0;color:inherit}
 .hero .st{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap}
 .hero .st div{font-size:12px;opacity:.85}.hero .st b{display:block;font-size:22px;opacity:1}
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D=null;const st={};
-const COL={AIK:'#c8102e',SHA:'#1f7ab8',ALS:'#d98a00',CAT:'#0b6b3a',CAN:'#f0b400',HRS:'#9b1c31',HAW:'#5b2a86',HCM:'#e5583a',JUR:'#2d8a7d',MEN:'#173f8a',SAL:'#6d3fc7',ROL:'#4a5568',VLP:'#0d8fd1',ZAL:'#b84a00'};
+const COL={AIK:'#fe2c2e',SHA:'#1f78ae',ALS:'#6d9eeb',CAT:'#0a2a50',CAN:'#85315a',HRS:'#b81f24',HAW:'#0eadc5',HCM:'#7a0f12',JUR:'#12465d',MEN:'#f5b110',SAL:'#5a9a64',ROL:'#2964bf',VLP:'#ab942c',ZAL:'#d11639'};
 const ALIAS={jurassicbolts:'JUR',traktoralhambra:'SHA',hochiming:'HCM',villarealpenguins:'VLP',almeriaseagulls:'ALS',almera:'ALS',alhambrasharks:'SHA'};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 let byKey={};
@@ -261,7 +261,7 @@ function vEquipo(id){
   body=`<div class="grid g2"><div class="card"><div class="ch"><h2>Posición en liga</h2></div><table><thead><tr><th>Temporada</th><th>Nombre</th><th class="n">Pos.</th><th class="n">Puntos</th></tr></thead><tbody>${lg.map(x=>`<tr><td>${esc(x.s)}</td><td>${esc(x.r[1])}</td><td class="n"><b>${esc(x.r[0])}º</b></td><td class="n">${esc(x.r[2])}</td></tr>`).join('')}${sRow?`<tr><td>2026-27</td><td>${esc(t.name)}</td><td class="n"><b>${esc(sRow[0])}º</b></td><td class="n">${esc(sRow[2])} (en juego)</td></tr>`:''}</tbody></table></div>
   <div class="card"><div class="ch"><h2>Cruces de copa</h2></div>${cups.map(c=>`<div class="cb sm" style="padding-bottom:0"><b>Copa ${esc(c.y)}</b> · ${esc(c.r)}</div>${match(c.m)}`).join('')||'<div class="empty">Sin cruces registrados.</div>'}</div></div>`;
  }
- return `<div class="card"><div class="hero" style="background:${COL[t.abbr]}">${crest(t,'lg')}<div><h1>${esc(t.name)}</h1><div>GM: ${esc(t.gm)}${t.palmares.length?` · Palmarés: ${t.palmares.map(esc).join(', ')}`:''}</div></div>
+ return `<div class="card"><div class="hero" style="background:${COL[t.abbr]};color:${ink(COL[t.abbr])}">${crest(t,'lg')}<div><h1>${esc(t.name)}</h1><div>GM: ${esc(t.gm)}${t.palmares.length?` · Palmarés: ${t.palmares.map(esc).join(', ')}`:''}</div></div>
   <div class="st">${sRow?`<div><b>${esc(sRow[0])}º</b>en liga</div><div><b>${esc(sRow[2])}</b>puntos</div>`:''}<div><b>${esc(t.years[0]?.free??'')}</b>años libres ${esc(t.years[0]?.s??'')}</div></div></div></div>
   <div class="tabs" style="margin-bottom:14px">${tabs.map(([k,l])=>`<button class="tab${k===tab?' on':''}" data-tt="${id}" data-v="${k}">${l}</button>`).join('')}</div>${body}`}
 const PAB={ALM:'ALS',VPL:'VLP',VIL:'VLP'};
