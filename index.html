@@ -320,9 +320,9 @@ function vMovs(){
 
 /* ---------- Copa ---------- */
 function slotTbl(m){
- const cell=(j,n)=>{j=+j||0;n=+n||4;const f=Math.max(n-j,0);return `<td class="n">${j}/${n}</td><td class="n">${f?`<span class="falta">Faltan ${f}</span>`:'<span class="hecho">✓</span>'}</td>`};
+ const cell=(j,n)=>{j=+j||0;n=+n||4;const f=Math.max(n-j,0);return `<td class="n">${j}/${n}</td><td class="n">${f?`<span class="falta">${f===1?"Falta":"Faltan"} ${f}</span>`:'<span class="hecho">✓</span>'}</td>`};
  const fa=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.a||0),0),0),fb=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.b||0),0),0);
- return `<details class="cat"><summary>Partidos por posición (faltan ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Hueco</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td><b>${esc(x.k)}</b></td>${cell(x.a,x.n)}${cell(x.b,x.n)}</tr>`).join('')}</tbody></table></div><div class="cb sm mut">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada hueco. «Faltan» indica los partidos que aún puede sumar ese hueco.</div></details>`}
+ return `<details class="cat"><summary>Partidos por posición (${fa===1?"falta":"faltan"} ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Hueco</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td><b>${esc(x.k)}</b></td>${cell(x.a,x.n)}${cell(x.b,x.n)}</tr>`).join('')}</tbody></table></div><div class="cb sm mut">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada hueco. «Falta» o «Faltan» indica los partidos que aún puede sumar ese hueco.</div></details>`}
 function match(m,live){
  if(!m.a)return `<div class="mt"><span class="mut">Por sortear</span><span class="sc mut">–</span><span class="b mut">Por sortear</span></div>`;
  const pa=+m.pja||0,pb=+m.pjb||0,tot=live?76:56;
