@@ -401,7 +401,7 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 
 (async()=>{
  try{
-  const res=await fetch('data.json');const reader=res.body.getReader();let got=0,chunks=[];
+  const res=await fetch('data.json',{cache:'no-cache'});const reader=res.body.getReader();let got=0,chunks=[];
   for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;$('#load').textContent=`Cargando datos de la liga… ${Math.round(got/1024)} KB`}
   const txt=new TextDecoder().decode(await new Blob(chunks).arrayBuffer());D=JSON.parse(txt);
   D.teams.forEach(t=>{byKey[norm(t.name)]=t});
