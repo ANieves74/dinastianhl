@@ -79,8 +79,14 @@ select,input[type=search]{background:var(--card);border:1px solid var(--line);bo
 .prog{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px;width:90px}
 .prog span{display:block;height:100%;background:var(--blue)}
 .b .prog{margin-left:auto}
-details.cat{border-bottom:1px solid var(--line);margin-top:-6px}details.cat:last-child{border-bottom:0}.mt:has(+details){border-bottom:0}
-details.cat summary{cursor:pointer;color:var(--blue);font-size:13px;padding:0 14px 10px;list-style:none}
+.mt:has(+.mx){border-bottom:0;padding-bottom:6px}
+.mx{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px;border-bottom:1px solid var(--line)}.mx:last-child{border-bottom:0}
+details.cat{min-width:0}details.cat[open]{flex:1 1 100%;order:2}
+details.cat summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);font-size:13px;font-weight:500;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);list-style:none;line-height:1.3}
+details.cat summary:hover{border-color:var(--blue)}details.cat summary::after{content:"▾";font-size:11px}details.cat[open] summary::after{content:"▴"}
+details.cat[open] summary{background:var(--chip);border-color:var(--blue);margin-bottom:8px}
+details.cat .scroll{border:1px solid var(--line);border-radius:6px}
+details.cat .cb{padding:6px 2px 0}
 details.cat summary::-webkit-details-marker{display:none}
 .catt td,.catt th{text-align:center}
 .pt1{color:var(--win);font-weight:700}
@@ -316,7 +322,7 @@ function vMovs(){
 function slotTbl(m){
  const cell=(j,n)=>{j=+j||0;n=+n||4;const f=Math.max(n-j,0);return `<td class="n">${j}/${n}</td><td class="n">${f?`<span class="falta">Faltan ${f}</span>`:'<span class="hecho">✓</span>'}</td>`};
  const fa=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.a||0),0),0),fb=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.b||0),0),0);
- return `<details class="cat"><summary>Partidos por posición (faltan ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Hueco</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td><b>${esc(x.k)}</b></td>${cell(x.a,x.n)}${cell(x.b,x.n)}</tr>`).join('')}</tbody></table></div><div class="cb sm mut" style="padding-top:4px">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada hueco. «Faltan» indica los partidos que aún puede sumar ese hueco.</div></details>`}
+ return `<details class="cat"><summary>Partidos por posición (faltan ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Hueco</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td><b>${esc(x.k)}</b></td>${cell(x.a,x.n)}${cell(x.b,x.n)}</tr>`).join('')}</tbody></table></div><div class="cb sm mut">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada hueco. «Faltan» indica los partidos que aún puede sumar ese hueco.</div></details>`}
 function match(m,live){
  if(!m.a)return `<div class="mt"><span class="mut">Por sortear</span><span class="sc mut">–</span><span class="b mut">Por sortear</span></div>`;
  const pa=+m.pja||0,pb=+m.pjb||0,tot=live?76:56;
@@ -326,8 +332,7 @@ function match(m,live){
  <div class="b ${m.w==='b'?'w':''}">${tm(m.b)}${live?`<div class="pj">${pb}/${tot} partidos</div><div class="prog"><span style="width:${pb/tot*100}%"></span></div>`:''}</div></div>
  ${m.err&&live?`<div class="cb sm mut" style="padding-top:0">Marcador provisional: un equipo aún no tiene partidos de portero.</div>`:''}
  ${m.tb?`<div class="cb sm" style="padding-top:0;color:var(--mut)">${esc(m.tb)}.</div>`:''}
- ${live&&m.slots&&m.slots.length?slotTbl(m):''}
- ${cats.length?`<details class="cat"><summary>Ver categorías</summary><div class="scroll"><table class="catt"><thead><tr><th>${esc(m.a)}</th><th></th><th>Cat.</th><th></th><th>${esc(m.b)}</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.l)}</td><td class="${c.pl==='1'?'pt1':''}">${esc(c.pl)}</td><td><b>${esc(c.k)}</b></td><td class="${c.pr==='1'?'pt1':''}">${esc(c.pr)}</td><td>${esc(c.r)}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}
+ ${(live&&m.slots&&m.slots.length)||cats.length?`<div class="mx">${live&&m.slots&&m.slots.length?slotTbl(m):''}${cats.length?`<details class="cat"><summary>Ver categorías</summary><div class="scroll"><table class="catt"><thead><tr><th>${esc(m.a)}</th><th></th><th>Cat.</th><th></th><th>${esc(m.b)}</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.l)}</td><td class="${c.pl==='1'?'pt1':''}">${esc(c.pl)}</td><td><b>${esc(c.k)}</b></td><td class="${c.pr==='1'?'pt1':''}">${esc(c.pr)}</td><td>${esc(c.r)}</td></tr>`).join('')}</tbody></table></div></details>`:''}</div>`:''}`}
 function rounds(c,live){
  return c.rounds.map(r=>`<div class="card"><div class="ch"><h2>${esc(r.name)}</h2><span class="r sm mut">${esc(r.period.replace(/^.*? - /i,''))}</span></div>${r.matches.length?r.matches.map(m=>match(m,live)).join(''):'<div class="empty">Cruces por sortear.</div>'}${r.matches.some(m=>!m.a&&m.sa)?'<div class="cb sm mut">La hoja no guarda los nombres de esta ronda.</div>':''}</div>`).join('')}
 function vCopa(){
