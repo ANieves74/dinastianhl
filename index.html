@@ -199,7 +199,12 @@ const COL={AIK:'#fe2c2e',SHA:'#1f78ae',ALS:'#6d9eeb',CAT:'#0a2a50',CAN:'#85315a'
 const ALIAS={jurassicbolts:'JUR',traktoralhambra:'SHA',hochiming:'HCM',villarealpenguins:'VLP',almeriaseagulls:'ALS',almera:'ALS',alhambrasharks:'SHA'};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 let byKey={};
-function tid(name){const k=norm(name);if(byKey[k])return byKey[k];if(ALIAS[k])return D.teams.find(t=>t.abbr===ALIAS[k]);for(const a in ALIAS)if(k.startsWith(a))return D.teams.find(t=>t.abbr===ALIAS[a]);return null}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const tidC={};
+function tid(name){const k=norm(name);if(byKey[k])return byKey[k];if(ALIAS[k])return D.teams.find(t=>t.abbr===ALIAS[k]);for(const a in ALIAS)if(k.startsWith(a))return D.teams.find(t=>t.abbr===ALIAS[a]);
+ /* erratas en la hoja (p. ej. "Heineken Blackhwaks"): nombre a 2 letras o menos de un equipo actual */
+ if(k.length>8){if(!(k in tidC)){const c=Object.keys(byKey).map(x=>[x,lev(k,x)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]);tidC[k]=c.length?byKey[c[0][0]]:null}return tidC[k]}
+ return null}
 const LOGO=new Set(['SHA','CAT','CAN','HRS','HAW','HCM','JUR','MEN','SAL','ROL','VLP','ZAL']);
 const crest=(t,cls='')=>LOGO.has(t.abbr)?`<img class="crest logo ${cls}" src="logos/${t.abbr.toLowerCase()}.webp" alt="Logo de ${esc(t.name)}">`:`<span class="crest ${cls}" style="background:${COL[t.abbr]||'#555'}">${esc(t.abbr)}</span>`;
 function tm(name){const t=tid(name);if(!t)return `<span class="tm"><span class="nm">${esc(name)}</span></span>`;return `<a class="tm" href="#equipo-${t.id}">${crest(t)}<span class="nm">${esc(name)}</span></a>`}
