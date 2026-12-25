@@ -112,6 +112,12 @@ details.cat summary::-webkit-details-marker{display:none}
 .empty{padding:16px 14px;color:var(--mut)}
 button.pl{background:none;border:0;padding:0;font-weight:700;color:var(--blue);cursor:pointer;text-align:left;min-height:28px}
 button.pl:hover{text-decoration:underline}
+.g2s{margin-bottom:8px}@media(min-width:900px){.g2s{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.sorteo .socd{padding:12px 14px 4px;gap:8px}.sorteo .socd div{min-width:58px;padding:6px 6px;font-size:11px}.sorteo .socd b{font-size:26px}
+.sorteo .sobh{font-size:13px;padding-top:4px}.sorteo .sobo{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;padding-bottom:8px}.sorteo .sobo>div{padding:3px 6px;font-size:14px}.sorteo .sobo .crest{width:24px;height:24px;font-size:10px}
+.sorteo .sopr{gap:6px;padding:10px 14px}.sorteo .sopa{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);padding:6px 10px;gap:2px 8px}.sorteo .sonu{grid-column:1/-1}
+.sonota summary{cursor:pointer;color:var(--blue)}.sonota{padding-top:0}
+
 .sorteo{border-top:4px solid var(--acc)}.socd{display:flex;gap:10px;justify-content:center;padding:18px 14px 8px;flex-wrap:wrap}.socd div{background:var(--top,#13233f);color:#fff;border-radius:8px;min-width:78px;padding:10px 8px;text-align:center;font-size:12px;text-transform:none}.socd b{display:block;font:800 36px/1.05 'Roboto Condensed',sans-serif}
 .sobh{padding:6px 14px 4px;font-weight:600;font-size:14px}.sobo{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:4px 14px 12px}.sobo>div{background:var(--zeb);border-radius:6px;padding:6px 8px}
 .sogw{display:inline-flex;align-items:center;gap:6px}.sogw .crest{margin-right:-2px}
@@ -229,7 +235,7 @@ const opts=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}"${v==sel?' sele
 const SO={st:'wait',order:null,rnd:'',shown:0,roll:'',err:'',tries:0,anim:false};
 function soTeams(){return (D.sorteo?.bombo||[])}
 function soLabel(x,short){if(x.g){return short?`Ganador ${x.g.map(n=>tid(n)?.abbr||n).join('–')}`:`Ganador de ${x.g.join(' – ')}`}return x.n}
-function soChip(x){if(!x)return '<span class="mut">…</span>';if(x.g)return `<span class="sogw">${x.g.map(n=>{const t=tid(n);return t?crest(t,'sm'):''}).join('')}<span><b>Ganador</b> <span class="mut sm">${esc(x.g.map(n=>tid(n)?.abbr||n).join(' – '))}</span></span></span>`;return tm(x.n)}
+function soChip(x){if(!x)return '<span class="mut">…</span>';if(x.g)return `<span class="sogw">${x.g.map(n=>{const t=tid(n);return t?crest(t,'sm'):''}).join('')}<span style="white-space:nowrap"><b>Ganador</b> <span class="mut sm">${esc(x.g.map(n=>tid(n)?.abbr||n).join('–'))}</span></span></span>`;return tm(x.n)}
 async function soShuffle(hex,n){
  const enc=new TextEncoder();let buf=[],ctr=0;
  const next32=async()=>{if(buf.length<4){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(hex+':'+(ctr++))));buf.push(...h)}const b=buf.splice(0,4);return ((b[0]<<24)>>>0)+(b[1]<<16)+(b[2]<<8)+b[3]};
@@ -274,7 +280,7 @@ function soHTML(){
   ${SO.st==='done'?`<div class="cb sm mut">Sorteo hecho con el número aleatorio público de <a href="https://api.drand.sh/public/${S.round}" target="_blank" rel="noopener">drand, ronda ${S.round}</a> (${esc(SO.rnd.slice(0,16))}…), generado a las ${at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})} del ${at.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'})}. Nadie podía conocerlo antes y cualquiera puede comprobarlo. <button class="sgb" id="soagain">Ver el sorteo otra vez</button></div>`:''}`;
  }
  return `<div class="card sorteo"><div class="ch"><h2>${esc(S.titulo)}</h2><span class="r sm mut">${at.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Madrid'})} · ${at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})}</span></div>${body}
- ${SO.st==='wait'&&now<at?`<div class="cb sm mut">${esc(S.nota||'')}</div>`:''}</div>`}
+ ${SO.st==='wait'&&now<at?`<details class="cb sm mut sonota"><summary>Cómo funciona el sorteo</summary>${esc(S.nota||'')}</details>`:''}</div>`}
 function soVisible(){const S=D?.sorteo;if(!S)return false;const h=S.hasta?new Date(S.hasta+'T23:59:59'):null;return !h||Date.now()<=h}
 function soPaint(){const el=document.getElementById('sorteo');if(el)el.innerHTML=soHTML()}
 setInterval(()=>{if(!D?.sorteo||!soVisible())return;const at=new Date(D.sorteo.at);
@@ -285,7 +291,12 @@ function vInicio(){
  const s=D.standings.pts;
  const lastMovs=D.movs[0].e.slice(-8).reverse();
  if(soVisible()&&SO.st==='wait'&&Date.now()>=new Date(D.sorteo.at))setTimeout(()=>soRun(false),0);
- return `${soVisible()?`<div id="sorteo">${soHTML()}</div>`:''}<h1>Temporada 2026/27</h1>
+ const copaCard=`<div class="card"><div class="ch"><h2>Copa 2027 · ${esc(live.name)}</h2><span class="r"><a href="#copa">Ver copa</a></span></div>
+    <div class="cb sm mut" style="padding-bottom:0">${esc(live.period.replace(/^.*? - /,''))}</div>
+    ${live.matches.filter(m=>m.a).map(m=>match(m,true)).join('')||'<div class="empty">Cruces por sortear.</div>'}
+   </div>`;
+ const sv=soVisible();
+ return `${sv?`<div class="grid g2s"><div id="sorteo">${soHTML()}</div><div>${copaCard}</div></div>`:''}<h1>Temporada 2026/27</h1>
  <div class="grid g2">
   <div>
    <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="#clasificacion">Ver completa</a></span></div>
@@ -294,10 +305,7 @@ function vInicio(){
    </tbody></table></div><div class="cb sm mut">Clasificación de Fantrax a ${esc(D.standings.asOf)}.</div></div>
   </div>
   <div>
-   <div class="card"><div class="ch"><h2>Copa 2027 · ${esc(live.name)}</h2><span class="r"><a href="#copa">Ver copa</a></span></div>
-    <div class="cb sm mut" style="padding-bottom:0">${esc(live.period.replace(/^.*? - /,''))}</div>
-    ${live.matches.filter(m=>m.a).map(m=>match(m,true)).join('')||'<div class="empty">Cruces por sortear.</div>'}
-   </div>
+   ${sv?'':copaCard}
    <div class="card"><div class="ch"><h2>Últimos movimientos</h2><span class="r"><a href="#movimientos">Ver todos</a></span></div>
     ${lastMovs.map(mov).join('')}
    </div>
