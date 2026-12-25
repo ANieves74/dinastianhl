@@ -111,6 +111,12 @@ details.cat summary::-webkit-details-marker{display:none}
 .empty{padding:16px 14px;color:var(--mut)}
 button.pl{background:none;border:0;padding:0;font-weight:700;color:var(--blue);cursor:pointer;text-align:left;min-height:28px}
 button.pl:hover{text-decoration:underline}
+.sgb{background:none;border:0;padding:2px 6px;min-height:28px;font:inherit;font-weight:700;color:var(--blue);cursor:pointer;border-radius:4px}.sgb:hover{background:var(--chip)}.sgb.k{font-weight:800;color:var(--ink);text-decoration:underline dotted}
+dialog.wide{width:min(960px,calc(100vw - 24px))}
+.sgn{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.sgn .chips{display:flex;flex-wrap:wrap;gap:2px;flex:1;justify-content:center}@media(max-width:700px){.sgn>.sgb{display:none}.sgn .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.sgn .chips .sgb{flex:0 0 auto}}.sgb.c{font-size:12px;padding:2px 5px;min-height:26px;color:var(--mut)}.sgb.c.on{background:var(--acc);color:#fff}
+.sgs{padding:10px 14px;border-bottom:1px solid var(--line)}.sgs h3{margin:0 0 6px;font-size:15px}
+.sgt td,.sgt th{padding:5px 6px;white-space:nowrap}.sgt td.z{color:var(--mut)}.sgt td.hi{color:var(--win);font-weight:800}.sgt tr.tot td{font-weight:800;border-top:2px solid var(--line);background:var(--zeb)}
+
 dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
 dialog::backdrop{background:#0b1426b3}
 .dh{background:var(--top);color:#fff;padding:16px;display:flex;gap:14px;align-items:center}
@@ -319,10 +325,12 @@ function vMovs(){
  <div class="cb sm mut" style="padding-block:8px">${E.length} movimientos, del más reciente al más antiguo</div>${E.map(mov).join('')||'<div class="empty">No hay movimientos que coincidan.</div>'}</div>`}
 
 /* ---------- Copa ---------- */
+let CM=[];
 function slotTbl(m){
- const cell=(j,n)=>{j=+j||0;n=+n||4;const f=Math.max(n-j,0);return `<td class="n">${j}/${n}</td><td class="n">${f?`<span class="falta">${f===1?"Falta":"Faltan"} ${f}</span>`:'<span class="hecho">✓</span>'}</td>`};
+ const gi=m.ga?(CM.push(m)-1):-1;
+ const cell=(j,n,k,sd)=>{j=+j||0;n=+n||4;const f=Math.max(n-j,0);return `<td class="n">${gi>=0?`<button class="sgb" data-sg="${gi}|${k}|${sd}" aria-label="Ver partidos de ${esc(k)}">${j}/${n}</button>`:`${j}/${n}`}</td><td class="n">${f?`<span class="falta">${f===1?"Falta":"Faltan"} ${f}</span>`:'<span class="hecho">✓</span>'}</td>`};
  const fa=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.a||0),0),0),fb=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.b||0),0),0);
- return `<details class="cat"><summary>Partidos por posición (${fa===1?"falta":"faltan"} ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Hueco</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td><b>${esc(x.k)}</b></td>${cell(x.a,x.n)}${cell(x.b,x.n)}</tr>`).join('')}</tbody></table></div><div class="cb sm mut">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada hueco. «Falta» o «Faltan» indica los partidos que aún puede sumar ese hueco.</div></details>`}
+ return `<details class="cat"><summary>Partidos por posición (${fa===1?"falta":"faltan"} ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Hueco</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td>${gi>=0?`<button class="sgb k" data-sg="${gi}|${esc(x.k)}|a">${esc(x.k)}</button>`:`<b>${esc(x.k)}</b>`}</td>${cell(x.a,x.n,x.k,'a')}${cell(x.b,x.n,x.k,'b')}</tr>`).join('')}</tbody></table></div><div class="cb sm mut">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada hueco. «Falta» o «Faltan» indica los partidos que aún puede sumar ese hueco.${gi>=0?' Pulsa un hueco para ver qué jugador sumó cada partido y sus estadísticas.':''}</div></details>`}
 function match(m,live){
  if(!m.a)return `<div class="mt"><span class="mut">Por sortear</span><span class="sc mut">–</span><span class="b mut">Por sortear</span></div>`;
  const pa=+m.pja||0,pb=+m.pjb||0,tot=live?76:56;
@@ -365,6 +373,7 @@ function vSub(){
 /* ---------- Ficha de jugador ---------- */
 const STN={GP:'Partidos',G:'Goles',A:'Asistencias','Shot%':'% tiro',PPG:'Goles PP',BG4:'BG4',PPA:'Asist. PP',Hit:'Golpes',Blk:'Bloqueos',Tk:'Robos',Gv:'Pérdidas','FO%':'% faceoff',TOISH:'TOI inferioridad',W:'Victorias',GAA:'GAA',SV:'Paradas','SV%':'% paradas'};
 function openPlayer(key){
+ $('#dlg').classList.remove('wide');
  const [ab,nm]=key.split('|');const t=D.teams.find(x=>x.abbr===ab);const p=[...t.players,...t.dead].find(x=>x.n===nm)||{n:nm};const s=D.pstats?.[key];
  const posName={C:'centros',LW:'alas izquierdos',RW:'alas derechos',D:'defensas',G:'porteros'};
  $('#dlg').innerHTML=`<div class="dh">${crest(t,'lg')}<div><h2>${esc(p.n)}</h2><div class="sm" style="color:#c9d5ea">${esc(s?s.pos.replace(/,/g,'/'):p.pos||'')}${s?` · ${esc(s.nhl)} · ${esc(s.age)} años`:''}<br>${esc(t.name)}${p.fin?` · contrato ${esc(p.ini)}–${esc(p.fin)}`:''}</div></div><button class="x" id="dlgx" aria-label="Cerrar">×</button></div>
@@ -377,6 +386,39 @@ function openPlayer(key){
 document.addEventListener('click',e=>{const b=e.target.closest('button.pl');if(b){openPlayer(b.dataset.pl);return}
  if(e.target.id==='dlgx'||e.target.id==='dlg'){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}});
 
+
+/* ---------- Detalle de un hueco de la copa ---------- */
+const SLOTS=['C1','C2','C3','C4','LW1','LW2','LW3','LW4','RW1','RW2','RW3','RW4','D1','D2','D3','D4','D5','D6','G'];
+const SKH=['G','A','PPG','BG4','PPA','SH','HIT','BLK','TK','Gv','FW','FL','TOI SH'];
+function openSlot(key){
+ const [i,k]=key.split('|');const m=CM[+i];if(!m)return;
+ const n=+(m.slots.find(x=>x.k===k)?.n)||4;
+ const dd=d=>{const [mo,da]=String(d).split('-');return `${+da}/${+mo}`};
+ const toi=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
+ const num=(v,j)=>j===12?(v?toi(v):'0:00'):(v===0?'0':String(v).replace('.',','));
+ const side=(team,L)=>{L=L||[];const f=Math.max(n-L.length,0);
+  let body,head,tot;
+  if(k==='G'){
+   head=`<th>Día</th><th>Jugador</th><th class="n">W</th><th class="n">GAA</th><th class="n">SV</th><th class="n">SA</th><th class="n">SV%</th>`;
+   body=L.map(g=>`<tr><td>${dd(g[0])}</td><td><b>${esc(g[1])}</b> <span class="mut sm">${esc(g[2])} ${esc(g[3])}</span></td><td class="n${g[4]?' hi':''}">${g[4]}</td><td class="n">${(+g[5]).toFixed(2).replace('.',',')}</td><td class="n">${g[6]}</td><td class="n">${g[7]}</td><td class="n">${g[7]?(g[6]/g[7]*100).toFixed(1).replace('.',',')+'%':'–'}</td></tr>`).join('');
+   const sv=L.reduce((t,g)=>t+g[6],0),sa=L.reduce((t,g)=>t+g[7],0);
+   tot=L.length?`<tr class="tot"><td colspan="2">Total (${L.length}/${n})</td><td class="n">${L.reduce((t,g)=>t+g[4],0)}</td><td class="n">${(L.reduce((t,g)=>t+ +g[5],0)/L.length).toFixed(2).replace('.',',')}</td><td class="n">${sv}</td><td class="n">${sa}</td><td class="n">${sa?(sv/sa*100).toFixed(1).replace('.',',')+'%':'–'}</td></tr>`:'';
+  }else{
+   head=`<th>Día</th><th>Jugador</th>${SKH.map(h=>`<th class="n">${h}</th>`).join('')}`;
+   body=L.map(g=>`<tr><td>${dd(g[0])}</td><td><b>${esc(g[1])}</b> <span class="mut sm">${esc(g[2])} ${esc(g[3])}</span></td>${g.slice(4).map((v,j)=>`<td class="n${v&&j<5?' hi':''}${v===0?' z':''}">${num(v,j)}</td>`).join('')}</tr>`).join('');
+   const t=SKH.map((_,j)=>L.reduce((s,g)=>s+(+g[4+j]||0),0));
+   tot=L.length?`<tr class="tot"><td colspan="2">Total (${L.length}/${n})</td>${t.map((v,j)=>`<td class="n">${num(v,j)}</td>`).join('')}</tr>`:'';
+  }
+  return `<div class="sgs"><h3>${tm(team)}</h3>${L.length?`<div class="scroll"><table class="sgt"><thead><tr>${head}</tr></thead><tbody>${body}${tot}</tbody></table></div>`:'<div class="empty" style="padding:8px 0">Todavía ningún partido en este hueco.</div>'}${f?`<div class="sm"><span class="falta">${f===1?'Falta':'Faltan'} ${f}</span></div>`:''}</div>`};
+ const ix=SLOTS.indexOf(k),pv=SLOTS[(ix+SLOTS.length-1)%SLOTS.length],nx=SLOTS[(ix+1)%SLOTS.length];
+ $('#dlg').classList.add('wide');
+ $('#dlg').innerHTML=`<div class="dh"><div><h2>Hueco ${esc(k)}</h2><div class="sm" style="color:#c9d5ea">${esc(m.a)} – ${esc(m.b)} · partidos que cuentan para la copa</div></div><button class="x" id="dlgx" aria-label="Cerrar">×</button></div>
+ <div class="sgn"><button class="sgb" data-sg="${i}|${pv}">‹ ${pv}</button><div class="chips">${SLOTS.map(s=>`<button class="sgb c${s===k?' on':''}" data-sg="${i}|${s}">${s}</button>`).join('')}</div><button class="sgb" data-sg="${i}|${nx}">${nx} ›</button></div>
+ ${side(m.a,m.ga?.[k])}${side(m.b,m.gb?.[k])}
+ <div class="cb sm mut" style="padding-top:0">Cuentan los ${n} primeros partidos jugados por el jugador alineado en ese hueco en Fantrax. Tiros, faceoffs y tiros recibidos: boxscore oficial de la NHL. TOI SH = tiempo en inferioridad. Junto al jugador: su equipo NHL y el rival (@ = fuera).</div>`;
+ const d=$('#dlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.sgb');if(b){openSlot(b.dataset.sg);e.stopPropagation()}},true);
 /* ---------- Normas ---------- */
 function vNormas(){return document.getElementById('tpl-normas').innerHTML}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b)document.getElementById(b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -385,7 +427,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='nq')return;const nz=t=>S
 
 /* ---------- Router ---------- */
 const V={inicio:vInicio,equipos:vEquipos,clasificacion:vClas,draft:vDraft,movimientos:vMovs,copa:vCopa,subastas:vSub,normas:vNormas};
-function render(){
+function render(){CM=[];
  const h=location.hash.slice(1)||'inicio';let html;
  if(h.startsWith('equipo-'))html=vEquipo(h.slice(7));else html=(V[h]||vInicio)();
  $('#app').innerHTML=html;
