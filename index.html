@@ -53,6 +53,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 select,input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 10px;min-height:40px;font-size:16px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .crest{flex:none;display:inline-grid;place-items:center;border-radius:6px;color:#fff;font:800 13px/1 'Roboto Condensed',sans-serif;width:34px;height:34px}
+.crest.sm{width:24px;height:24px;font-size:10px;border-radius:4px}
 .crest.lg{width:64px;height:64px;font-size:22px;border-radius:10px}
 .hero .crest.lg{background:#fff!important;color:var(--top);box-shadow:0 2px 8px #0003}
 .crest.logo{object-fit:contain;background:#fff;padding:1px;border:1px solid var(--line)}
@@ -111,6 +112,12 @@ details.cat summary::-webkit-details-marker{display:none}
 .empty{padding:16px 14px;color:var(--mut)}
 button.pl{background:none;border:0;padding:0;font-weight:700;color:var(--blue);cursor:pointer;text-align:left;min-height:28px}
 button.pl:hover{text-decoration:underline}
+.sorteo{border-top:4px solid var(--acc)}.socd{display:flex;gap:10px;justify-content:center;padding:18px 14px 8px;flex-wrap:wrap}.socd div{background:var(--top,#13233f);color:#fff;border-radius:8px;min-width:78px;padding:10px 8px;text-align:center;font-size:12px;text-transform:none}.socd b{display:block;font:800 36px/1.05 'Roboto Condensed',sans-serif}
+.sobh{padding:6px 14px 4px;font-weight:600;font-size:14px}.sobo{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;padding:4px 14px 12px}.sobo>div{background:var(--zeb);border-radius:6px;padding:6px 8px}
+.sogw{display:inline-flex;align-items:center;gap:6px}.sogw .crest{margin-right:-2px}
+.sopr{display:grid;gap:8px;padding:12px 14px}.sopa{display:grid;grid-template-columns:72px minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:8px;background:var(--zeb);border-radius:8px;padding:10px;transition:box-shadow .2s}.sopa.on{box-shadow:0 0 0 2px var(--acc)}.sonu{font-size:12px;color:var(--mut);font-weight:600}.sovs{text-align:center;color:var(--mut)}.sot.b{justify-self:end;text-align:right}.soroll{font-weight:800;color:var(--acc)}
+@media(max-width:600px){.sopa{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}.sonu{grid-column:1/-1}.socd div{min-width:64px}.socd b{font-size:28px}}
+
 .drw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .gkw{color:var(--acc);font-weight:500}
 .sgb{background:none;border:0;padding:2px 6px;min-height:28px;font:inherit;font-weight:700;color:var(--blue);cursor:pointer;border-radius:4px}.sgb:hover{background:var(--chip)}.sgb.k{font-weight:800;color:var(--ink);text-decoration:underline dotted}
@@ -215,11 +222,70 @@ const fmt=n=>(Math.round(n*100)/100).toString().replace('.',',');
 const opts=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}"${v==sel?' selected':''}>${esc(l)}</option>`).join('');
 
 /* ---------- Inicio ---------- */
+
+/* ---------- Sorteo en directo (portada) ---------- */
+// Resultado igual para todos y que nadie conoce antes: se usa el número aleatorio público de drand (League of Entropy)
+// que se genera exactamente a la hora del sorteo. Con él se baraja el bombo (Fisher-Yates con SHA-256) y se forman los cruces por orden.
+const SO={st:'wait',order:null,rnd:'',shown:0,roll:'',err:'',tries:0,anim:false};
+function soTeams(){return (D.sorteo?.bombo||[])}
+function soLabel(x,short){if(x.g){return short?`Ganador ${x.g.map(n=>tid(n)?.abbr||n).join('–')}`:`Ganador de ${x.g.join(' – ')}`}return x.n}
+function soChip(x){if(!x)return '<span class="mut">…</span>';if(x.g)return `<span class="sogw">${x.g.map(n=>{const t=tid(n);return t?crest(t,'sm'):''}).join('')}<span><b>Ganador</b> <span class="mut sm">${esc(x.g.map(n=>tid(n)?.abbr||n).join(' – '))}</span></span></span>`;return tm(x.n)}
+async function soShuffle(hex,n){
+ const enc=new TextEncoder();let buf=[],ctr=0;
+ const next32=async()=>{if(buf.length<4){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(hex+':'+(ctr++))));buf.push(...h)}const b=buf.splice(0,4);return ((b[0]<<24)>>>0)+(b[1]<<16)+(b[2]<<8)+b[3]};
+ const a=[...Array(n).keys()];
+ for(let i=n-1;i>0;i--){const m=i+1,lim=Math.floor(4294967296/m)*m;let x;do{x=await next32()}while(x>=lim);const j=x%m;[a[i],a[j]]=[a[j],a[i]]}
+ return a}
+async function soFetch(){
+ const S=D.sorteo;SO.st='fetch';soPaint();
+ const urls=[`https://api.drand.sh/public/${S.round}`,`https://drand.cloudflare.com/public/${S.round}`];
+ for(;;){
+  let fails=0;
+  for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const j=await r.json();if(j.randomness){SO.rnd=j.randomness;SO.order=await soShuffle(j.randomness,soTeams().length);return true}}}catch(e){fails++}}
+  SO.blocked=(SO.blocked||0)+(fails===urls.length?1:0);
+  if(++SO.tries>40||SO.blocked>=3){SO.st='err';SO.err=location.hostname.endsWith('claude.ai')||location.hostname.includes('claudeusercontent')?'Esta copia de la web no puede consultar el número aleatorio del sorteo. Míralo en la web pública: anieves74.github.io/dinastianhl':'No se pudo obtener el número aleatorio del sorteo. Recarga la página en un momento.';soPaint();return false}
+  await new Promise(r=>setTimeout(r,3000))}}
+async function soRun(animate){
+ if(SO.st==='fetch'||SO.st==='anim')return;
+ if(!SO.order&&!(await soFetch()))return;
+ const n=SO.order.length;
+ if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){SO.shown=n;SO.st='done';soPaint();return}
+ SO.st='anim';SO.shown=0;soPaint();
+ const T=soTeams();
+ for(let k=0;k<n;k++){
+  const left=SO.order.slice(k).map(i=>T[i]);const t0=Date.now();
+  while(Date.now()-t0<1700){SO.roll=soLabel(left[Math.floor(Math.random()*left.length)],true);soPaint();await new Promise(r=>setTimeout(r,70))}
+  SO.roll='';SO.shown=k+1;soPaint();await new Promise(r=>setTimeout(r,k%2?1400:700))}
+ SO.st='done';soPaint()}
+function soHTML(){
+ const S=D.sorteo;if(!S)return '';const T=soTeams();const at=new Date(S.at);const now=Date.now();
+ const pairs=[];for(let i=0;i<T.length;i+=2)pairs.push(i);
+ const pick=k=>SO.order&&k<SO.shown?T[SO.order[k]]:null;
+ let body;
+ if(SO.st==='wait'&&now<at){
+  let d=Math.max(0,Math.floor((at-now)/1000));const dd=Math.floor(d/86400),hh=Math.floor(d%86400/3600),mm=Math.floor(d%3600/60),ss=d%60;
+  body=`<div class="socd">${dd?`<div><b>${dd}</b>días</div>`:''}<div><b>${String(hh).padStart(2,'0')}</b>horas</div><div><b>${String(mm).padStart(2,'0')}</b>min</div><div><b>${String(ss).padStart(2,'0')}</b>seg</div></div>
+  <div class="sobh">En el bombo (${T.length} equipos)</div><div class="sobo">${T.map(x=>`<div>${soChip(x)}</div>`).join('')}</div>`;
+ }else if(SO.st==='err'){
+  body=`<div class="empty">${esc(SO.err)}</div>`;
+ }else{
+  body=`<div class="sopr">${pairs.map((i,c)=>`<div class="sopa${SO.st==='anim'&&(SO.shown===i||SO.shown===i+1)?' on':''}"><span class="sonu">Cruce ${c+1}</span><div class="sot">${pick(i)?soChip(pick(i)):SO.st==='anim'&&SO.shown===i?`<span class="soroll">${esc(SO.roll)}</span>`:'<span class="mut">?</span>'}</div><span class="sovs">–</span><div class="sot b">${pick(i+1)?soChip(pick(i+1)):SO.st==='anim'&&SO.shown===i+1?`<span class="soroll">${esc(SO.roll)}</span>`:'<span class="mut">?</span>'}</div></div>`).join('')}</div>
+  ${SO.st==='fetch'?'<div class="cb sm mut">Esperando el número aleatorio de las '+at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})+'…</div>':''}
+  ${SO.st==='done'?`<div class="cb sm mut">Sorteo hecho con el número aleatorio público de <a href="https://api.drand.sh/public/${S.round}" target="_blank" rel="noopener">drand, ronda ${S.round}</a> (${esc(SO.rnd.slice(0,16))}…), generado a las ${at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})} del ${at.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'})}. Nadie podía conocerlo antes y cualquiera puede comprobarlo. <button class="sgb" id="soagain">Ver el sorteo otra vez</button></div>`:''}`;
+ }
+ return `<div class="card sorteo"><div class="ch"><h2>${esc(S.titulo)}</h2><span class="r sm mut">${at.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Madrid'})} · ${at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})}</span></div>${body}
+ ${SO.st==='wait'&&now<at?`<div class="cb sm mut">${esc(S.nota||'')}</div>`:''}</div>`}
+function soVisible(){const S=D?.sorteo;if(!S)return false;const h=S.hasta?new Date(S.hasta+'T23:59:59'):null;return !h||Date.now()<=h}
+function soPaint(){const el=document.getElementById('sorteo');if(el)el.innerHTML=soHTML()}
+setInterval(()=>{if(!D?.sorteo||!soVisible())return;const at=new Date(D.sorteo.at);
+ if(SO.st==='wait'){if(Date.now()>=at){SO.anim=true;soRun(true)}else soPaint()}},1000);
+document.addEventListener('click',e=>{if(e.target.id==='soagain'){e.stopPropagation();SO.shown=0;soRun(true)}},true);
 function vInicio(){
  const cur=D.copas[0];const live=cur.rounds.find(r=>r.matches.some(m=>m.a))||cur.rounds[0];
  const s=D.standings.pts;
  const lastMovs=D.movs[0].e.slice(-8).reverse();
- return `<h1>Temporada 2026/27</h1>
+ if(soVisible()&&SO.st==='wait'&&Date.now()>=new Date(D.sorteo.at))setTimeout(()=>soRun(false),0);
+ return `${soVisible()?`<div id="sorteo">${soHTML()}</div>`:''}<h1>Temporada 2026/27</h1>
  <div class="grid g2">
   <div>
    <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="#clasificacion">Ver completa</a></span></div>
