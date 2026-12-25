@@ -263,14 +263,15 @@ async function soRun(animate){
   while(Date.now()-t0<1700){SO.roll=soLabel(left[Math.floor(Math.random()*left.length)],true);soPaint();await new Promise(r=>setTimeout(r,70))}
   SO.roll='';SO.shown=k+1;soPaint();await new Promise(r=>setTimeout(r,k%2?1400:700))}
  SO.st='done';soPaint()}
+function soCD(){const at=new Date(D.sorteo.at);let d=Math.max(0,Math.floor((at-Date.now())/1000));const dd=Math.floor(d/86400),hh=Math.floor(d%86400/3600),mm=Math.floor(d%3600/60),ss=d%60;
+ return `${dd?`<div><b>${dd}</b>días</div>`:''}<div><b>${String(hh).padStart(2,'0')}</b>horas</div><div><b>${String(mm).padStart(2,'0')}</b>min</div><div><b>${String(ss).padStart(2,'0')}</b>seg</div>`}
 function soHTML(){
  const S=D.sorteo;if(!S)return '';const T=soTeams();const at=new Date(S.at);const now=Date.now();
  const pairs=[];for(let i=0;i<T.length;i+=2)pairs.push(i);
  const pick=k=>SO.order&&k<SO.shown?T[SO.order[k]]:null;
  let body;
  if(SO.st==='wait'&&now<at){
-  let d=Math.max(0,Math.floor((at-now)/1000));const dd=Math.floor(d/86400),hh=Math.floor(d%86400/3600),mm=Math.floor(d%3600/60),ss=d%60;
-  body=`<div class="socd">${dd?`<div><b>${dd}</b>días</div>`:''}<div><b>${String(hh).padStart(2,'0')}</b>horas</div><div><b>${String(mm).padStart(2,'0')}</b>min</div><div><b>${String(ss).padStart(2,'0')}</b>seg</div></div>
+  body=`<div class="socd" id="socd">${soCD()}</div>
   <div class="sobh">En el bombo (${T.length} equipos)</div><div class="sobo">${T.map(x=>`<div>${soChip(x)}</div>`).join('')}</div>`;
  }else if(SO.st==='err'){
   body=`<div class="empty">${esc(SO.err)}</div>`;
@@ -280,11 +281,12 @@ function soHTML(){
   ${SO.st==='done'?`<div class="cb sm mut">Sorteo hecho con el número aleatorio público de <a href="https://api.drand.sh/public/${S.round}" target="_blank" rel="noopener">drand, ronda ${S.round}</a> (${esc(SO.rnd.slice(0,16))}…), generado a las ${at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})} del ${at.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'})}. Nadie podía conocerlo antes y cualquiera puede comprobarlo. <button class="sgb" id="soagain">Ver el sorteo otra vez</button></div>`:''}`;
  }
  return `<div class="card sorteo"><div class="ch"><h2>${esc(S.titulo)}</h2><span class="r sm mut">${at.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Madrid'})} · ${at.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})}</span></div>${body}
- ${SO.st==='wait'&&now<at?`<details class="cb sm mut sonota"><summary>Cómo funciona el sorteo</summary>${esc(S.nota||'')}</details>`:''}</div>`}
+ ${SO.st==='wait'&&now<at?`<details class="cb sm mut sonota" id="sonota"${SO.notaOpen?' open':''}><summary>Cómo funciona el sorteo</summary>${esc(S.nota||'')}</details>`:''}</div>`}
 function soVisible(){const S=D?.sorteo;if(!S)return false;const h=S.hasta?new Date(S.hasta+'T23:59:59'):null;return !h||Date.now()<=h}
 function soPaint(){const el=document.getElementById('sorteo');if(el)el.innerHTML=soHTML()}
 setInterval(()=>{if(!D?.sorteo||!soVisible())return;const at=new Date(D.sorteo.at);
- if(SO.st==='wait'){if(Date.now()>=at){SO.anim=true;soRun(true)}else soPaint()}},1000);
+ if(SO.st==='wait'){if(Date.now()>=at){SO.anim=true;soRun(true)}else{const c=document.getElementById('socd');if(c)c.innerHTML=soCD();else soPaint()}}},1000);
+document.addEventListener('toggle',e=>{if(e.target.id==='sonota')SO.notaOpen=e.target.open},true);
 document.addEventListener('click',e=>{if(e.target.id==='soagain'){e.stopPropagation();SO.shown=0;soRun(true)}},true);
 function vInicio(){
  const cur=D.copas[0];const live=cur.rounds.find(r=>r.matches.some(m=>m.a))||cur.rounds[0];
@@ -691,7 +693,7 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
 <ul>
 <li>Ejemplo con solo cuatro categorías: el equipo A tiene 4 goles, 3 asistencias, 20 hits y 2 PPG; el equipo B, 2 goles, 4 asistencias, 25 hits y 2 PPG. A gana en goles (1 punto) y B en asistencias y hits (2 puntos); en PPG empatan y nadie puntúa. Resultado: A 1–2 B, aunque A haya marcado más goles.</li>
 </ul>
-<p class="rl"><b class="lt">c)</b> ¿Cuántos partidos por posición? Cada hueco de la alineación juega 4 partidos: 16 para los C (4 huecos), 16 para los LW (4 huecos), 16 para los RW (4 huecos), 24 para los D (6 huecos) y 4 para el G; 76 partidos en total. Cuentan los primeros partidos jugados desde el inicio de las dos semanas: si los primeros días alineamos a todos, acabaremos antes y esperaremos a que acabe el rival. Cada puesto cuenta por separado: si en un puesto no se llega a 4 partidos, no se compensa con partidos de otro puesto de la misma posición. <i>Para ganar la eliminatoria hay que estar atento al hacer las líneas y colocar a los mejores en cada puesto.</i></p>
+<p class="rl"><b class="lt">c)</b> ¿Cuántos partidos por posición? Cada hueco de la alineación juega 4 partidos: 16 para los C (4 huecos), 16 para los LW (4 huecos), 16 para los RW (4 huecos), 24 para los D (6 huecos) y 4 para el G; 76 partidos en total. Cuentan los primeros partidos jugados desde el inicio de las dos semanas: si los primeros días alineamos a todos, acabaremos antes y esperaremos a que acabe el rival. <i>Para ganar la eliminatoria hay que estar atento al hacer las líneas y colocar a los mejores en cada puesto.</i></p>
 <p class="rl"><b class="lt">d)</b> ¿Es obligatorio jugar todos los partidos? En los jugadores de campo no (no jugarlos solo nos perjudica a nosotros), pero sí hay que jugar los 4 partidos de portero. Si no, el equipo pierde en GAA y SV%, da igual lo que hayan hecho sus porteros.</p>
 <p class="rl"><b class="lt">e)</b> ¿Y si no me conviene alinear a todos para la liga? Podemos dejar huecos vacíos en la liga y avisar en el grupo de WhatsApp, siempre antes de que empiece su partido, de qué jugadores usaremos para la copa. Ejemplo: un equipo con muchos partidos de centro alinea solo a Brayden Point de C y deja el otro hueco vacío, y avisa por WhatsApp de que su acompañante en la copa esa jornada será Sidney Crosby.</p>
 <p class="rl"><b class="lt">f)</b> ¿Y si el cruce acaba empatado a puntos? Solo entonces, cuando terminan las dos semanas con el marcador igualado (por ejemplo 7–7), se desempata mirando estos totales, por este orden, hasta que uno sea mayor:</p>
