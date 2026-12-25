@@ -111,6 +111,7 @@ details.cat summary::-webkit-details-marker{display:none}
 .empty{padding:16px 14px;color:var(--mut)}
 button.pl{background:none;border:0;padding:0;font-weight:700;color:var(--blue);cursor:pointer;text-align:left;min-height:28px}
 button.pl:hover{text-decoration:underline}
+.drw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .gkw{color:var(--acc);font-weight:500}
 .sgb{background:none;border:0;padding:2px 6px;min-height:28px;font:inherit;font-weight:700;color:var(--blue);cursor:pointer;border-radius:4px}.sgb:hover{background:var(--chip)}.sgb.k{font-weight:800;color:var(--ink);text-decoration:underline dotted}
 dialog.wide{width:min(960px,calc(100vw - 24px))}
@@ -208,6 +209,7 @@ function tid(name){const k=norm(name);if(byKey[k])return byKey[k];if(ALIAS[k])re
  return null}
 const LOGO=new Set(['SHA','CAT','CAN','HRS','HAW','HCM','JUR','MEN','SAL','ROL','VLP','ZAL']);
 const crest=(t,cls='')=>LOGO.has(t.abbr)?`<img class="crest logo ${cls}" src="logos/${t.abbr.toLowerCase()}.webp" alt="Logo de ${esc(t.name)}">`:`<span class="crest ${cls}" style="background:${COL[t.abbr]||'#555'}">${esc(t.abbr)}</span>`;
+function teamIni(name){const t=tid(name);if(t)return t.abbr;return String(name||'').split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ]/.test(w)).map(w=>w[0].toUpperCase()).join('').slice(0,3)}
 function tm(name){const t=tid(name);if(!t)return `<span class="tm"><span class="nm">${esc(name)}</span></span>`;return `<a class="tm" href="#equipo-${t.id}">${crest(t)}<span class="nm">${esc(name)}</span></a>`}
 const fmt=n=>(Math.round(n*100)/100).toString().replace('.',',');
 const opts=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}"${v==sel?' selected':''}>${esc(l)}</option>`).join('');
@@ -313,7 +315,7 @@ function vDraft(){
   body=`<div class="card"><div class="ch"><h2>Draft fundacional</h2><span class="r sm mut">${P.length} elecciones</span></div><div class="scroll"><table class="stack"><thead><tr><th class="n">Pick</th><th>Jugador</th><th>Pos</th><th>Equipo</th></tr></thead><tbody>${P.map(p=>`<tr><td class="n">${p.pk}</td><td><b>${esc(p.pl)}</b></td><td>${esc(p.pos)}</td><td>${tm(p.by)}</td></tr>`).join('')}</tbody></table></div></div>`;
  }else{
   const Y=D.draft.find(x=>x.y===y);const P=Y.picks.filter(p=>!f||tid(p.by)?.abbr===f||tid(p.own)?.abbr===f);
-  body=`<div class="card"><div class="ch"><h2>Draft ${esc(y)}</h2><span class="r sm mut">${P.length} elecciones</span></div><div class="scroll"><table class="stack"><thead><tr><th>Ronda</th><th class="n">Pick</th><th>Jugador</th><th>Drafteado por</th><th>Pertenece a</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.r)}</td><td class="n">${p.pk}</td><td><b>${esc(p.pl)}</b></td><td>${tm(p.by)}</td><td>${p.own?tm(p.own):''}</td></tr>`).join('')}</tbody></table></div><div class="cb sm mut">«Pertenece a» indica quién tiene ahora los derechos si cambiaron de manos.</div></div>`;
+  body=`<div class="card"><div class="ch"><h2>Draft ${esc(y)}</h2><span class="r sm mut">${P.length} elecciones</span></div><div class="scroll"><table class="stack"><thead><tr><th>Ronda</th><th class="n">Pick</th><th>Jugador</th><th>Derechos del jugador de</th></tr></thead><tbody>${P.map(p=>{const tr=p.own&&norm(p.own)!==norm(p.by);return `<tr><td>${esc(p.r)}</td><td class="n">${p.pk}</td><td><b>${esc(p.pl)}</b></td><td class="dr"><div class="drw">${tm(tr?p.own:p.by)}${tr?`<span class="mut sm" title="Pick original de ${esc(p.by)}">(De ${esc(teamIni(p.by))})</span>`:''}</div></td></tr>`}).join('')}</tbody></table></div><div class="cb sm mut">Entre paréntesis, el equipo al que pertenecía originalmente el pick, cuando lo usó otro equipo.</div></div>`;
  }
  return `<h1>Draft</h1><div class="ch" style="padding:0 0 12px;border:0"><span class="tabs"><button class="tab${v==='hist'?' on':''}" data-dv="hist">Histórico</button><button class="tab${v==='rondas'?' on':''}" data-dv="rondas">Rondas de cada equipo</button></span>
  ${v==='hist'?`<span class="r"><select id="dy" aria-label="Año">${opts(years.map(x=>[x,x==='fund'?'Fundacional':'Draft '+x]),y)}</select><select id="df" aria-label="Equipo">${opts([['','Todos los equipos'],...D.teams.map(t=>[t.abbr,t.name])],f)}</select></span>`:''}</div>${body}`}
