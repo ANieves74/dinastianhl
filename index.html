@@ -111,6 +111,7 @@ details.cat summary::-webkit-details-marker{display:none}
 .empty{padding:16px 14px;color:var(--mut)}
 button.pl{background:none;border:0;padding:0;font-weight:700;color:var(--blue);cursor:pointer;text-align:left;min-height:28px}
 button.pl:hover{text-decoration:underline}
+.gkw{color:var(--acc);font-weight:500}
 .sgb{background:none;border:0;padding:2px 6px;min-height:28px;font:inherit;font-weight:700;color:var(--blue);cursor:pointer;border-radius:4px}.sgb:hover{background:var(--chip)}.sgb.k{font-weight:800;color:var(--ink);text-decoration:underline dotted}
 dialog.wide{width:min(960px,calc(100vw - 24px))}
 .sgn{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.sgn .chips{display:flex;flex-wrap:wrap;gap:2px;flex:1;justify-content:center}@media(max-width:700px){.sgn>.sgb{display:none}.sgn .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.sgn .chips .sgb{flex:0 0 auto}}.sgb.c{font-size:12px;padding:2px 5px;min-height:26px;color:var(--mut)}.sgb.c.on{background:var(--acc);color:#fff}
@@ -345,6 +346,7 @@ function match(m,live){
  <div class="b ${m.w==='b'?'w':''}">${tm(m.b)}${live?`<div class="pj">${pb}/${tot} partidos</div><div class="prog"><span style="width:${pb/tot*100}%"></span></div>`:''}</div></div>
  ${m.err&&live?`<div class="cb sm mut" style="padding-top:0">Marcador provisional: un equipo aún no tiene partidos de portero.</div>`:''}
  ${m.tb?`<div class="cb sm" style="padding-top:0;color:var(--mut)">${esc(m.tb)}.</div>`:''}
+ ${m.gk?`<div class="cb sm gkw" style="padding-top:0">⚠ ${esc(m.gk)}.</div>`:''}
  ${(live&&m.slots&&m.slots.length)||cats.length?`<div class="mx">${live&&m.slots&&m.slots.length?slotTbl(m):''}${cats.length?`<details class="cat"><summary>Ver categorías</summary><div class="scroll"><table class="catt"><thead><tr><th>${esc(m.a)}</th><th></th><th>Cat.</th><th></th><th>${esc(m.b)}</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.l)}</td><td class="${c.pl==='1'?'pt1':''}">${esc(c.pl)}</td><td><b>${esc(c.k)}</b></td><td class="${c.pr==='1'?'pt1':''}">${esc(c.pr)}</td><td>${esc(c.r)}</td></tr>`).join('')}</tbody></table></div></details>`:''}</div>`:''}`}
 function rounds(c,live){
  return c.rounds.map(r=>`<div class="card"><div class="ch"><h2>${esc(r.name)}</h2><span class="r sm mut">${esc(r.period.replace(/^.*? - /i,''))}</span></div>${r.matches.length?r.matches.map(m=>match(m,live)).join(''):'<div class="empty">Cruces por sortear.</div>'}${r.matches.some(m=>!m.a&&m.sa)?'<div class="cb sm mut">La hoja no guarda los nombres de esta ronda.</div>':''}</div>`).join('')}
