@@ -304,7 +304,7 @@ function vInicio(){
    <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="#clasificacion">Ver completa</a></span></div>
    <div class="scroll"><table><thead><tr><th>#</th><th>Equipo</th><th class="n">Pts</th><th class="n">+/-</th><th class="n">GP</th></tr></thead><tbody>
    ${s.map(r=>`<tr><td>${esc(r[0])}</td><td>${tm(r[1])}</td><td class="n"><b>${esc(r[2])}</b></td><td class="n">${delta(r[3])}</td><td class="n">${esc(r[4])}</td></tr>`).join('')}
-   </tbody></table></div><div class="cb sm mut">Clasificación de Fantrax a ${esc(D.standings.asOf)}.</div></div>
+   </tbody></table></div><div class="cb sm mut">${D.standings.live?`Puestos y puntos en directo de Fantrax (${esc(D.standings.live)}); detalle por categorías a ${esc(D.standings.asOf)}.`:`Clasificación de Fantrax a ${esc(D.standings.asOf)}.`}</div></div>
   </div>
   <div>
    ${sv?'':copaCard}
@@ -373,7 +373,7 @@ function vClas(){
  <div class="card"><div class="ch"><h2>Temporada 2026/27</h2><span class="r"><span class="tabs"><button class="tab${v==='pts'?' on':''}" data-cv="pts">Puntos por categoría</button><button class="tab${v==='stats'?' on':''}" data-cv="stats">Estadísticas</button></span></span></div>
  <div class="scroll"><table><thead><tr><th>#</th><th>Equipo</th>${S.hdr.map(h=>`<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>
  ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td style="white-space:nowrap">${tm(r[1])}</td>${r.slice(2).map((c,i)=>`<td class="n">${i===0?`<b>${esc(c)}</b>`:i===1?delta(c):esc(c)}</td>`).join('')}</tr>`).join('')}
- </tbody></table></div><div class="cb sm mut">Clasificación rotisserie de Fantrax a ${esc(S.asOf)}. +/- es el cambio respecto al día anterior.</div></div>
+ </tbody></table></div><div class="cb sm mut">${S.live?`Puesto y puntos totales en directo de Fantrax (${esc(S.live)}); puntos por categoría y estadísticas a ${esc(S.asOf)}.`:`Clasificación rotisserie de Fantrax a ${esc(S.asOf)}.`} +/- es el cambio respecto al día anterior.</div></div>
  <div class="card"><div class="ch"><h2>Clasificaciones históricas</h2><span class="r"><select id="hy" aria-label="Temporada">${opts(hs.map(x=>[x.s,x.s]),hy)}</select></span></div>
  <div class="scroll"><table><thead><tr><th>Pos.</th><th>Equipo</th><th class="n">Puntos</th></tr></thead><tbody>${H.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${tm(r[1])}</td><td class="n">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div></div>`}
 
@@ -531,6 +531,21 @@ document.addEventListener('change',e=>{const id=e.target.id;if(!['hy','dy','df',
 document.addEventListener('input',e=>{const id=e.target.id;if(!['mq','sq'].includes(id))return;st[id]=e.target.value;rerender(id)});
 addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>rows.push({Puesto:r[0],Equipo:r[1],Puntos:r[2]}));e.detail.setRows('#app',rows)});
 
+/* Clasificación en directo: puesto y puntos totales desde la API de Fantrax (las categorías vienen de data.json) */
+async function liveSt(){
+ try{
+  const r=await fetch('https://www.fantrax.com/fxea/general/getStandings?leagueId=jtxt8esymo42m2vg&apiKey=yxqclei0s1tsoelq',{cache:'no-store'});
+  if(!r.ok)return;const L=await r.json();if(!Array.isArray(L)||!L.length)return;
+  const by={};L.forEach(x=>{by[norm(x.teamName)]=x});
+  const S=D.standings;let n=0;
+  for(const k of ['pts','stats']){(S[k]||[]).forEach(row=>{const x=by[norm(row[1])];if(!x)return;n++;row[0]=String(x.rank);
+    const p=parseFloat(String(x.points).replace(',','.')),o=parseFloat(String(row[2]).replace(',','.'));if(!isNaN(p)&&(isNaN(o)||Math.abs(p-o)>0.051))row[2]=String(x.points)});
+   (S[k]||[]).sort((a,b)=>(+a[0]||99)-(+b[0]||99))}
+  if(!n)return;
+  S.live=new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'});
+  const h=location.hash.slice(1)||'inicio';if(h==='inicio'||h==='clasificacion'||h==='equipos'||h.startsWith('equipo-'))render();
+ }catch(e){}
+}
 (async()=>{
  try{
   const res=await fetch('data.json',{cache:'no-cache'});const reader=res.body.getReader();let got=0,chunks=[];
@@ -539,6 +554,7 @@ addEventListener('claude:export',e=>{const rows=[];D?.standings.pts.forEach(r=>r
   D.teams.forEach(t=>{byKey[norm(t.name)]=t});
   $('#upd').textContent='Actualizado: '+D.built;
   render();
+  liveSt();
  }catch(err){$('#app').innerHTML='<p>No se pudieron cargar los datos.</p>'}
 })();
 }
