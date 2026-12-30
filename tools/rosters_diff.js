@@ -10,7 +10,8 @@ const ALL={AIK:'6qx30znlmo42m2w1',ALS:'egetmg2kmo42m2w1',CAT:'4mf7nm98mo42m2w1',
 const INV={};for(const k in ALL)INV[ALL[k]]=k;
 const IGN=['ryanellis','toreykrug'];// retirados que siguen contando
 const nn=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
-const same=(a,b)=>{if(nn(a)===nn(b))return true;const x=String(a).trim().split(/\s+/),y=String(b).trim().split(/\s+/);return nn(x[x.length-1])===nn(y[y.length-1])&&nn(a)[0]===nn(b)[0]};
+const lev=(s,t)=>{const m=s.length,n=t.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(s[i-1]===t[j-1]?0:1));p=c}return p[n]};
+const same=(a,b)=>{const A=nn(a),B=nn(b);if(A===B)return true;const x=String(a).trim().split(/\s+/),y=String(b).trim().split(/\s+/);if(nn(x[x.length-1])===nn(y[y.length-1])&&A[0]===B[0])return true;return 1-lev(A,B)/Math.max(A.length,B.length)>0.85};
 const req=async(method,data)=>(await fetch('/fxpa/req?leagueId='+L,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msgs:[{method,data}]})}).then(r=>r.json())).responses[0].data;
 // Excel publicado
 const c=await fetch('https://api.github.com/repos/ANieves74/dinastianhl/commits?per_page=1&path=data.json&t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
