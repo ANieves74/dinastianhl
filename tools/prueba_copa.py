@@ -32,13 +32,20 @@ def seg(t):
 FALLOS = []
 
 def stats_api(informe, dia):
-    q = urllib.parse.urlencode({'isAggregate': 'false', 'isGame': 'true', 'start': 0, 'limit': -1,
-                                'cayenneExp': f'gameDate>="{dia}" and gameDate<="{dia} 23:59:59" and gameTypeId=2'})
+    datos, inicio = [], 0
     try:
-        datos = get(f'https://api.nhle.com/stats/rest/en/skater/{informe}?{q}')['data']
+        while True:
+            q = urllib.parse.urlencode({'isAggregate': 'false', 'isGame': 'true', 'start': inicio, 'limit': 100,
+                'cayenneExp': f'gameDate<="{dia} 23:59:59" and gameDate>="{dia}" and gameTypeId=2'},
+                quote_via=urllib.parse.quote)
+            r = get(f'https://api.nhle.com/stats/rest/en/skater/{informe}?{q}')
+            datos += r['data']
+            inicio += 100
+            if not r['data'] or inicio >= r.get('total', 0):
+                break
     except Exception as e:  # sigue sin este informe y lo avisa
-        FALLOS.append(f'api.nhle.com {informe} {dia}: {e}')
-        datos = []
+        detalle = e.read()[:200].decode('utf-8', 'replace') if hasattr(e, 'read') else ''
+        FALLOS.append(f'api.nhle.com {informe} {dia}: {e} {detalle}')
     return {(x['gameId'], x['playerId']): x for x in datos}
 
 def nhl_dia(dia):
@@ -63,7 +70,7 @@ def nhl_dia(dia):
                     if not seg(p.get('toi')):
                         continue
                     i = p['playerId']
-                    x = dict(tm=box[lado]['abbrev'], rival=rival, portero=grupo == 'goalies')
+                    x = dict(tm=box[lado]['abbrev'], rival=rival, portero=grupo == 'goalies', defensa=grupo == 'defense')
                     if x['portero']:
                         x['v'] = [int(p.get('decision') == 'W'),
                                   round(p.get('goalsAgainst', 0) * 3600 / seg(p['toi']), 2),
@@ -108,6 +115,8 @@ def main():
                 c = [x for x in nhl.get(clave(nombre), []) if x['portero'] == (hueco == 'G')] if ' ' in nombre else []
                 if len(c) > 1:
                     c = [x for x in c if x['tm'] == TM.get(f.get('team'), f.get('team'))]
+                    if len(c) > 1:  # dos del mismo equipo: defensa o delantero
+                        c = [x for x in c if x['defensa'] == (hueco[0] == 'D')]
                     if len(c) != 1:
                         avisos.append(f'nombre ambiguo: {a} {hueco} {nombre} {d}')
                         continue
