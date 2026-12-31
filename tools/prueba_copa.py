@@ -1,7 +1,7 @@
 """PRUEBA: recalcula los partidos de la Copa sin Chrome ni IA y los compara con la web.
 Solo lee: no toca la hoja, GitHub ni Fantrax.   Uso:  python prueba_copa.py  (o desde GitHub Actions)
 """
-import json, re, datetime as dt, unicodedata, urllib.request, urllib.parse
+import html, json, re, datetime as dt, unicodedata, urllib.request, urllib.parse
 RONDA = '1ª Ronda Copa 27'
 DESDE, HASTA = '2026-12-14', '2026-12-30'
 DIA1 = dt.date(2026, 9, 29)                      # periodo 1 de Fantrax
@@ -29,31 +29,47 @@ def clave(nombre):  # inicial + apellidos, sin acentos
 def seg(t):
     m, s = (t or '0:00').split(':'); return int(m) * 60 + int(s)
 
-FALLOS = []
+FALLOS, FICHAS = [], {}
 
-def stats_api(informe, dia):
-    datos, inicio = [], 0
+def toi_sh(gid):  # acta oficial (Event Summary): tiempo en inferioridad
+    url = f'https://www.nhl.com/scores/htmlreports/20262027/ES{str(gid)[4:]}.HTM'
     try:
-        while True:
-            q = urllib.parse.urlencode({'isAggregate': 'false', 'isGame': 'true', 'start': inicio, 'limit': 100,
-                'cayenneExp': f'gameDate<="{dia} 23:59:59" and gameDate>="{dia}" and gameTypeId=2'},
-                quote_via=urllib.parse.quote)
-            r = get(f'https://api.nhle.com/stats/rest/en/skater/{informe}?{q}')
-            datos += r['data']
-            inicio += 100
-            if not r['data'] or inicio >= r.get('total', 0):
-                break
-    except Exception as e:  # sigue sin este informe y lo avisa
-        detalle = e.read()[:200].decode('utf-8', 'replace') if hasattr(e, 'read') else ''
-        FALLOS.append(f'api.nhle.com {informe} {dia}: {e} {detalle}')
-    return {(x['gameId'], x['playerId']): x for x in datos}
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            doc = r.read().decode('utf-8', 'replace')
+    except Exception as e:
+        FALLOS.append(f'acta {gid}: {e}')
+        return {}
+    res = {}
+    for fila in re.findall(r'<tr class="(?:even|odd)Color">(.*?)</tr>', doc, re.S):
+        c = [html.unescape(re.sub('<[^>]+>', '', x)).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', fila, re.S)]
+        if len(c) > 14 and c[0].isdigit() and ',' in c[2]:
+            ape, nom = c[2].split(',', 1)
+            res[(int(c[0]), clave(nom.strip() + ' ' + ape.replace(' ', '')))] = seg(c[13]) if ':' in c[13] else 0
+    if not res:
+        FALLOS.append(f'acta {gid}: no se pudo leer')
+    return res
+
+def ficha(pid, gid):  # registro por partido del jugador: PPP y goles ganadores
+    if pid not in FICHAS:
+        r = get(f'https://api-web.nhle.com/v1/player/{pid}/game-log/20262027/2')
+        FICHAS[pid] = {g['gameId']: g for g in r['gameLog']}
+    return FICHAS[pid].get(gid, {})
+
+def completa(x):
+    if x['portero']:
+        return x['v']
+    v, f = list(x['v']), ficha(x['pid'], x['gid'])
+    v[3] += f.get('gameWinningGoals', 0)
+    v[4] = f.get('powerPlayPoints', 0) - f.get('powerPlayGoals', 0)
+    return v
 
 def nhl_dia(dia):
-    suma, toi = stats_api('summary', dia), stats_api('timeonice', dia)
     jug = {}
     for g in get(f'https://api-web.nhle.com/v1/score/{dia}')['games']:
         base = f"https://api-web.nhle.com/v1/gamecenter/{g['id']}"
         box, pbp = get(base + '/boxscore'), get(base + '/play-by-play')
+        sh = toi_sh(g['id'])
         fw, fl, extra = {}, {}, {}
         for p in pbp.get('plays', []):
             d, tipo = p.get('details', {}), p.get('typeDescKey')
@@ -76,12 +92,12 @@ def nhl_dia(dia):
                                   round(p.get('goalsAgainst', 0) * 3600 / seg(p['toi']), 2),
                                   p.get('saves', 0), p.get('shotsAgainst', 0)]
                     else:
-                        s, t = suma.get((g['id'], i), {}), toi.get((g['id'], i), {})
+                        x.update(pid=i, gid=g['id'])
                         x['v'] = [p.get('goals', 0), p.get('assists', 0), p.get('powerPlayGoals', 0),
-                                  s.get('gameWinningGoals', 0) + extra.get(i, 0),
-                                  s.get('ppPoints', 0) - s.get('ppGoals', 0), p.get('sog', 0), p.get('hits', 0),
+                                  extra.get(i, 0), 0, p.get('sog', 0), p.get('hits', 0),
                                   p.get('blockedShots', 0), p.get('takeaways', 0), p.get('giveaways', 0),
-                                  fw.get(i, 0), fl.get(i, 0), t.get('shTimeOnIce', 0)]
+                                  fw.get(i, 0), fl.get(i, 0),
+                                  sh.get((p.get('sweaterNumber'), clave_box(i, p)), 0)]
                     jug.setdefault(clave_box(i, p), []).append(x)
     return jug
 
@@ -122,7 +138,7 @@ def main():
                         continue
                 filas = mio[a].setdefault(hueco, [])
                 if c and len(filas) < 4:
-                    filas.append([d.strftime('%m-%d'), nombre, c[0]['tm'], c[0]['rival'], *c[0]['v']])
+                    filas.append([d.strftime('%m-%d'), nombre, c[0]['tm'], c[0]['rival'], *completa(c[0])])
         d += dt.timedelta(1)
 
     iguales, total, difs = 0, 0, []
