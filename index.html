@@ -110,8 +110,6 @@ details.cat summary::-webkit-details-marker{display:none}
 .rounds{display:grid;gap:16px}
 @media(min-width:1000px){.rounds.br{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .empty{padding:16px 14px;color:var(--mut)}
-button.pl{background:none;border:0;padding:0;font-weight:700;color:var(--blue);cursor:pointer;text-align:left;min-height:28px}
-button.pl:hover{text-decoration:underline}
 .g2s{margin-bottom:8px}@media(min-width:900px){.g2s{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .sorteo .socd{padding:12px 14px 4px;gap:8px}.sorteo .socd div{min-width:58px;padding:6px 6px;font-size:11px}.sorteo .socd b{font-size:26px}
 .sorteo .sobh{font-size:13px;padding-top:4px}.sorteo .sobo{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;padding-bottom:8px}.sorteo .sobo>div{padding:3px 6px;font-size:14px}.sorteo .sobo .crest{width:24px;height:24px;font-size:10px}
@@ -150,7 +148,6 @@ td[class^=nm-]{box-shadow:inset 4px 0 0 var(--c);padding-left:14px}
 .dot,.lg2 i{background:var(--c)}
 tr.r-ir td{background:color-mix(in srgb,#ea9999 14%,var(--card))!important}tr.r-min td{background:color-mix(in srgb,#16a35f 6%,var(--card))!important}
 tr.r-cut td{background:color-mix(in srgb,#c62828 6%,var(--card))!important}tr.r-buy td{background:color-mix(in srgb,#8a8f98 7%,var(--card))!important}
-tr.r-cut td button.pl{color:var(--mut)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .lg2{display:inline-flex;align-items:center;gap:5px;margin-left:10px;color:var(--mut);font-size:12px}.lg2 i{width:11px;height:11px;border-radius:2px;display:inline-block}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
@@ -336,7 +333,7 @@ function vEquipo(id){
   const slot=p=>/^IR/.test(p.pos)?'ir':/^Min/.test(p.pos)?'min':p.pos==='Buyout'?'buy':'act';
   const grp={act:t.players.filter(p=>slot(p)==='act'),ir:t.players.filter(p=>slot(p)==='ir'),min:t.players.filter(p=>slot(p)==='min'),buy:t.players.filter(p=>slot(p)==='buy'),cut:t.dead};
   const pc=p=>/^D/.test(p.pos)?'d':/^G/.test(p.pos)?'g':'f';
-  const row=(p,k)=>`<tr class="r-${k}"><td class="nm-${k==='act'?pc(p):k}"><button class="pl" data-pl="${esc(t.abbr+'|'+p.n)}">${esc(p.n)}</button>${k==='ir'||k==='min'?` <span class="slot">${esc(p.pos)}</span>`:''}</td><td>${k==='ir'||k==='min'||k==='buy'?'':esc(p.pos)}</td><td class="n">${esc(p.ini)}</td><td class="n">${esc(p.fin)}</td><td class="n">${esc(p.yrs)}</td>${(Array.isArray(p.left)?p.left:[p.left]).map(x=>`<td class="yc">${x?`<span>${esc(x)}</span>`:''}</td>`).join('')}</tr>`;
+  const row=(p,k)=>`<tr class="r-${k}"><td class="nm-${k==='act'?pc(p):k}"><b>${esc(p.n)}</b>${k==='ir'||k==='min'?` <span class="slot">${esc(p.pos)}</span>`:''}</td><td>${k==='ir'||k==='min'||k==='buy'?'':esc(p.pos)}</td><td class="n">${esc(p.ini)}</td><td class="n">${esc(p.fin)}</td><td class="n">${esc(p.yrs)}</td>${(Array.isArray(p.left)?p.left:[p.left]).map(x=>`<td class="yc">${x?`<span>${esc(x)}</span>`:''}</td>`).join('')}</tr>`;
   const head=`<thead><tr><th>Jugador</th><th>Pos</th><th class="n">Inicio</th><th class="n">Fin</th><th class="n">Años</th>${t.seasons.map(s=>`<th class="yc">${esc(s)}</th>`).join('')}</tr></thead>`;
   const card=(k,title,note)=>grp[k].length?`<div class="card"><div class="ch"><h2><span class="dot nm-${k}"></span>${title}</h2><span class="r sm mut">${grp[k].length} jugador${grp[k].length>1?'es':''}</span></div><div class="scroll"><table>${head}<tbody>${grp[k].map(p=>row(p,k)).join('')}</tbody></table></div>${note?`<div class="cb sm mut">${note}</div>`:''}</div>`:'';
   body=`<div class="card"><div class="ch"><h2>Plantilla</h2><span class="r sm"><span class="lg2"><i class="nm-f"></i>Delanteros</span><span class="lg2"><i class="nm-d"></i>Defensas</span><span class="lg2"><i class="nm-g"></i>Porteros</span><span class="lg2"><i class="nm-ir"></i>IR</span><span class="lg2"><i class="nm-min"></i>Minors</span><span class="lg2"><i class="nm-cut"></i>Cortados</span></span></div>
@@ -418,6 +415,16 @@ function slotTbl(m){
  const cell=(j,n,k,sd)=>{j=+j||0;n=+n||4;const f=Math.max(n-j,0);return `<td class="n">${gi>=0?`<button class="sgb" data-sg="${gi}|${k}|${sd}" aria-label="Ver partidos de ${esc(k)}">${j}/${n}</button>`:`${j}/${n}`}</td><td class="n">${f?`<span class="falta">${f===1?"Falta":"Faltan"} ${f}</span>`:'<span class="hecho">✓</span>'}</td>`};
  const fa=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.a||0),0),0),fb=m.slots.reduce((t,x)=>t+Math.max((+x.n||4)-(+x.b||0),0),0);
  return `<details class="cat"><summary>Partidos por posición (${fa===1?"falta":"faltan"} ${fa} / ${fb})</summary><div class="scroll"><table class="catt slt"><thead><tr><th>Puesto</th><th class="n" colspan="2">${esc(m.a)}</th><th class="n" colspan="2">${esc(m.b)}</th></tr></thead><tbody>${m.slots.map(x=>`<tr${/^(C|LW|RW|D)1$/.test(x.k)||x.k==='G'?' class="gs"':''}><td>${gi>=0?`<button class="sgb k" data-sg="${gi}|${esc(x.k)}|a">${esc(x.k)}</button>`:`<b>${esc(x.k)}</b>`}</td>${cell(x.a,x.n,x.k,'a')}${cell(x.b,x.n,x.k,'b')}</tr>`).join('')}</tbody></table></div><div class="cb sm mut">Cuentan los 4 primeros partidos jugados por el jugador alineado en cada puesto. «Falta» o «Faltan» indica los partidos que aún puede sumar ese puesto.${gi>=0?' Pulsa un puesto para ver qué jugador sumó cada partido y sus estadísticas.':''}</div></details>`}
+/* Aviso de porteros (norma 15 d): 7-6 días y 1 partido o menos; 5-4 días y 2 o menos; 3 días o menos y 3 o menos. Fechas de EE. UU. */
+function gkAviso(m){
+ const hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+ const g=m.slots?.find(x=>x.k==='G');
+ if(!m.end||hoy>m.end||!g)return m.gk||'';
+ const d=Math.round((Date.parse(m.end)-Date.parse(hoy))/864e5)+1,n=+g.n||4;
+ const lim=d>7?-1:d>=6?1:d>=4?2:3;
+ const c=[[m.a,+g.a||0],[m.b,+g.b||0]].filter(([,j])=>j<=lim&&j<n);
+ if(!c.length)return '';
+ return `Partidos de portero (${d===1?'queda 1 día':`quedan ${d} días`}): ${c.map(([t,j])=>`${t} lleva ${j}/${n}`).join(' y ')}. ${c.length===1?'Si al acabar la ronda no llega':'Quien al acabar la ronda no llegue'} a ${n} perderá GAA y SV% aunque sus porteros vayan mejor (norma 15 d)`}
 function match(m,live){
  if(!m.a)return `<div class="mt"><span class="mut">Por sortear</span><span class="sc mut">–</span><span class="b mut">Por sortear</span></div>`;
  const pa=+m.pja||0,pb=+m.pjb||0,tot=live?76:56;
@@ -427,7 +434,7 @@ function match(m,live){
  <div class="b ${m.w==='b'?'w':''}">${tm(m.b)}${live?`<div class="pj">${pb}/${tot} partidos</div><div class="prog"><span style="width:${pb/tot*100}%"></span></div>`:''}</div></div>
  ${m.err&&live?`<div class="cb sm mut" style="padding-top:0">Marcador provisional: un equipo aún no tiene partidos de portero.</div>`:''}
  ${m.tb?`<div class="cb sm" style="padding-top:0;color:var(--mut)">${esc(m.tb)}.</div>`:''}
- ${m.gk?`<div class="cb sm gkw" style="padding-top:0">⚠ ${esc(m.gk)}.</div>`:''}
+ ${gkAviso(m)?`<div class="cb sm gkw" style="padding-top:0">⚠ ${esc(gkAviso(m))}.</div>`:''}
  ${(live&&m.slots&&m.slots.length)||cats.length?`<div class="mx">${live&&m.slots&&m.slots.length?slotTbl(m):''}${cats.length?`<details class="cat"><summary>Ver categorías</summary><div class="scroll"><table class="catt"><thead><tr><th>${esc(m.a)}</th><th></th><th>Cat.</th><th></th><th>${esc(m.b)}</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.l)}</td><td class="${c.pl==='1'?'pt1':''}">${esc(c.pl)}</td><td><b>${esc(c.k)}</b></td><td class="${c.pr==='1'?'pt1':''}">${esc(c.pr)}</td><td>${esc(c.r)}</td></tr>`).join('')}</tbody></table></div></details>`:''}</div>`:''}`}
 function rounds(c,live){
  return c.rounds.map(r=>`<div class="card"><div class="ch"><h2>${esc(r.name)}</h2><span class="r sm mut">${esc(r.period.replace(/^.*? - /i,''))}</span></div>${r.matches.length?r.matches.map(m=>match(m,live)).join(''):'<div class="empty">Cruces por sortear.</div>'}${r.matches.some(m=>!m.a&&m.sa)?'<div class="cb sm mut">La hoja no guarda los nombres de esta ronda.</div>':''}</div>`).join('')}
@@ -459,19 +466,7 @@ function vSub(){
  </tbody></table></div>${R.length?'':'<div class="empty">No hay jugadores que coincidan.</div>'}</div>`}
 
 /* ---------- Ficha de jugador ---------- */
-const STN={GP:'Partidos',G:'Goles',A:'Asistencias','Shot%':'% tiro',PPG:'Goles PP',BG4:'BG4',PPA:'Asist. PP',Hit:'Golpes',Blk:'Bloqueos',Tk:'Robos',Gv:'Pérdidas','FO%':'% faceoff',TOISH:'TOI inferioridad',W:'Victorias',GAA:'GAA',SV:'Paradas','SV%':'% paradas'};
-function openPlayer(key){
- $('#dlg').classList.remove('wide');
- const [ab,nm]=key.split('|');const t=D.teams.find(x=>x.abbr===ab);const p=[...t.players,...t.dead].find(x=>x.n===nm)||{n:nm};const s=D.pstats?.[key];
- const posName={C:'centros',LW:'alas izquierdos',RW:'alas derechos',D:'defensas',G:'porteros'};
- $('#dlg').innerHTML=`<div class="dh">${crest(t,'lg')}<div><h2>${esc(p.n)}</h2><div class="sm" style="color:#c9d5ea">${esc(s?s.pos.replace(/,/g,'/'):p.pos||'')}${s?` · ${esc(s.nhl)} · ${esc(s.age)} años`:''}<br>${esc(t.name)}${p.fin?` · contrato ${esc(p.ini)}–${esc(p.fin)}`:''}</div></div><button class="x" id="dlgx" aria-label="Cerrar">×</button></div>
- ${s?`<div class="kp"><div><b class="a">${esc(s.rk)}º</b>Rank Fantrax ${s.kind==='g'?'porteros':'patinadores'}</div><div><b>${s.prk}º</b>de ${s.pn} ${posName[s.pk]||s.pk} de la liga</div><div><b>${esc(s.score)}</b>SCORE Fantrax</div><div><b>${esc((Array.isArray(p.left)?p.left.find(Boolean):p.left)||'–')}</b>años restantes</div></div>
- <div class="sg">${s.st.filter(x=>STN[x[0]]).map(([k,v])=>`<div><b>${esc(v||'0')}</b>${esc(STN[k])}</div>`).join('')}</div>
- <div class="cb sm mut" style="padding-top:0">Temporada 2026-27 hasta el ${esc(D.pstatsAsOf)}. El rank Fantrax ordena por puntuación fantasy de la liga; el rank por posición compara solo jugadores con dueño en Dinastia NHL según su SCORE.</div>`
- :`<div class="empty">Este jugador no aparece con estadísticas en Fantrax (puede estar lesionado, en menores o no tener dueño allí).</div>`}`;
- const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}
-}
-document.addEventListener('click',e=>{const b=e.target.closest('button.pl');if(b){openPlayer(b.dataset.pl);return}
+document.addEventListener('click',e=>{
  if(e.target.id==='dlgx'||e.target.id==='dlg'){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}});
 
 
