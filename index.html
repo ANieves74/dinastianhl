@@ -300,20 +300,20 @@ function vInicio(){
     ${live.matches.filter(m=>m.a).map(m=>match(m,true)).join('')||'<div class="empty">Cruces por sortear.</div>'}
    </div>`;
  const hueco=draw?`<div id="sorteo">${soHTML()}</div>`:nxt?`<div><div class="card"><div class="ch"><h2>Sorteo siguiente ronda</h2></div><div class="empty">${esc(nxt.name)}${nxt.period?' · '+esc(nxt.period.replace(/^.*? - /,'')):''}<br>Pendiente de preparar.</div></div></div>`:'';
- const sv=!!hueco;
- return `${sv?`<div class="grid g2s"><div>${copaCard}</div>${hueco}</div>`:''}<h1>Temporada 2026/27</h1>
+ return `<h1>Temporada 2026/27</h1>
  <div class="grid g2">
   <div>
+   ${copaCard}
+   <div class="card"><div class="ch"><h2>Últimos movimientos</h2><span class="r"><a href="#movimientos">Ver todos</a></span></div>
+    ${lastMovs.map(mov).join('')}
+   </div>
+  </div>
+  <div>
+   ${hueco}
    <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="#clasificacion">Ver completa</a></span></div>
    <div class="scroll"><table><thead><tr><th>#</th><th>Equipo</th><th class="n">Puntos</th></tr></thead><tbody>
    ${s.map(r=>`<tr><td>${esc(r[0])}</td><td>${tm(r[1])}</td><td class="n"><b>${esc(r[2])}</b></td></tr>`).join('')}
    </tbody></table></div><div class="cb sm mut">${D.standings.live?`En directo de Fantrax (${esc(D.standings.live)}).`:`Clasificación de Fantrax a ${esc(D.standings.asOf)}.`} <a href="https://www.fantrax.com/fantasy/league/jtxt8esymo42m2vg/standings" target="_blank" rel="noopener">Ver la clasificación completa en Fantrax</a></div></div>
-  </div>
-  <div>
-   ${sv?'':copaCard}
-   <div class="card"><div class="ch"><h2>Últimos movimientos</h2><span class="r"><a href="#movimientos">Ver todos</a></span></div>
-    ${lastMovs.map(mov).join('')}
-   </div>
    <div class="card"><div class="ch"><h2>Palmarés de la Copa</h2></div>
     ${D.cupWinners.slice().reverse().map(c=>`<div class="trophy"><b class="y">${esc(c.y)}</b><div>${tm(c.w)}<div class="sm mut">Finalista: ${esc(c.f)}</div></div></div>`).join('')}
    </div>
