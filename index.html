@@ -310,7 +310,7 @@ function vInicio(){
   </div>
   <div>
    ${hueco}
-   <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="#clasificacion">Ver completa</a></span></div>
+   <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="https://www.fantrax.com/fantasy/league/jtxt8esymo42m2vg/standings" target="_blank" rel="noopener">Ver completa</a></span></div>
    <div class="scroll"><table><thead><tr><th>#</th><th>Equipo</th><th class="n">Puntos</th></tr></thead><tbody>
    ${s.map(r=>`<tr><td>${esc(r[0])}</td><td>${tm(r[1])}</td><td class="n"><b>${esc(r[2])}</b></td></tr>`).join('')}
    </tbody></table></div><div class="cb sm mut">${D.standings.live?`En directo de Fantrax (${esc(D.standings.live)}).`:`Clasificación de Fantrax a ${esc(D.standings.asOf)}.`} <a href="https://www.fantrax.com/fantasy/league/jtxt8esymo42m2vg/standings" target="_blank" rel="noopener">Ver la clasificación completa en Fantrax</a></div></div>
