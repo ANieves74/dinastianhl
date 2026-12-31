@@ -289,16 +289,19 @@ setInterval(()=>{if(!D?.sorteo||!soVisible())return;const at=new Date(D.sorteo.a
 document.addEventListener('toggle',e=>{if(e.target.id==='sonota')SO.notaOpen=e.target.open},true);
 document.addEventListener('click',e=>{if(e.target.id==='soagain'){e.stopPropagation();SO.shown=0;soRun(true)}},true);
 function vInicio(){
- const cur=D.copas[0];const live=cur.rounds.find(r=>r.matches.some(m=>m.a))||cur.rounds[0];
+ const cur=D.copas[0];const con=r=>r.matches.some(m=>m.a);const live=cur.rounds.find(r=>!r.fin&&con(r))||[...cur.rounds].reverse().find(con)||cur.rounds[0];
+ const nxt=cur.rounds.find(r=>!con(r));
+ const draw=soVisible()&&!cur.rounds.some(r=>(D.sorteo.titulo||'').includes(r.name)&&con(r));
  const s=D.standings.pts;
  const lastMovs=D.movs[0].e.slice(-8).reverse();
- if(soVisible()&&SO.st==='wait'&&Date.now()>=new Date(D.sorteo.at))setTimeout(()=>soRun(false),0);
+ if(draw&&SO.st==='wait'&&Date.now()>=new Date(D.sorteo.at))setTimeout(()=>soRun(false),0);
  const copaCard=`<div class="card"><div class="ch"><h2>Copa 2027 · ${esc(live.name)}</h2><span class="r"><a href="#copa">Ver copa</a></span></div>
     <div class="cb sm mut" style="padding-bottom:0">${esc(live.period.replace(/^.*? - /,''))}</div>
     ${live.matches.filter(m=>m.a).map(m=>match(m,true)).join('')||'<div class="empty">Cruces por sortear.</div>'}
    </div>`;
- const sv=soVisible();
- return `${sv?`<div class="grid g2s"><div id="sorteo">${soHTML()}</div><div>${copaCard}</div></div>`:''}<h1>Temporada 2026/27</h1>
+ const hueco=draw?`<div id="sorteo">${soHTML()}</div>`:nxt?`<div><div class="card"><div class="ch"><h2>Sorteo siguiente ronda</h2></div><div class="empty">${esc(nxt.name)}${nxt.period?' · '+esc(nxt.period.replace(/^.*? - /,'')):''}<br>Pendiente de preparar.</div></div></div>`:'';
+ const sv=!!hueco;
+ return `${sv?`<div class="grid g2s"><div>${copaCard}</div>${hueco}</div>`:''}<h1>Temporada 2026/27</h1>
  <div class="grid g2">
   <div>
    <div class="card"><div class="ch"><h2>Clasificación</h2><span class="r"><a href="#clasificacion">Ver completa</a></span></div>
